@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "nativewind";
+
+@theme {
+  --color-primary: #208AEF;
+  --color-primary-dark: #1565C0;
+  --color-primary-light: #64B5F6;
+  --color-accent: #FF6B6B;
+  --color-success: #4CAF50;
+  --color-warning: #FFC107;
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-text-primary: #1E293B;
+  --color-text-secondary: #64748B;
+  --color-border: #E2E8F0;
+}
