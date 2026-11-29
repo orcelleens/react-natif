@@ -5,64 +5,70 @@ import { images } from "@/constants/images";
 export default function Onboarding() {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <View className="flex-1 bg-white px-6 pt-4 pb-6">
         {/* Logo */}
-        <View style={styles.logoRow}>
+        <View className="flex-row items-center justify-center gap-3">
           <Image
             source={images.mascotLogo}
             style={styles.logoImage}
             resizeMode="contain"
           />
-          <Text style={styles.logoText}>polygo</Text>
+          <Text className="font-poppins-bold text-[36px] text-lingua-text">
+            polygo
+          </Text>
         </View>
 
         {/* Heading */}
-        <Text style={styles.heading}>
+        <Text className="mt-8 font-poppins-bold text-[32px] leading-[38px] text-lingua-text">
           Your AI language{" "}
-          <Text style={styles.headingAccent}>teacher.</Text>
+          <Text className="text-lingua-purple">teacher.</Text>
         </Text>
 
         {/* Subtitle */}
-        <Text style={styles.subtitle}>
+        <Text className="mt-3 font-poppins text-[16px] leading-6 text-lingua-muted">
           Real conversations, personalized lessons, anytime, anywhere.
         </Text>
 
         {/* Mascot + speech bubbles */}
-        <View style={styles.mascotArea}>
-          <View style={styles.mascotWrap}>
+        <View className="flex-1 items-center justify-center">
+          <View className="relative h-[320px] w-[300px] items-center justify-center">
             <Image
               source={images.mascotWelcomeCropped}
               style={styles.mascotImage}
               resizeMode="contain"
             />
 
-            <View style={[styles.bubble, styles.bubbleHello]}>
-              <Text style={[styles.bubbleText, styles.bubbleTextDark]}>
+            <View className="onboarding-bubble left-0 top-2 z-10 -rotate-6 bg-lingua-bubble-blue">
+              <Text className="font-poppins-semibold text-[18px] text-lingua-text">
                 Hello!
               </Text>
-              <View style={[styles.tail, styles.tailBlue]} />
+              <View className="absolute -bottom-[5px] left-[22px] h-3 w-3 rotate-45 rounded-br-[3px] bg-lingua-bubble-blue" />
             </View>
 
-            <View style={[styles.bubble, styles.bubbleHola]}>
-              <Text style={[styles.bubbleText, styles.bubbleTextPurple]}>
+            <View className="onboarding-bubble right-0 top-0 z-10 rotate-3 bg-lingua-bubble-purple">
+              <Text className="font-poppins-semibold text-[18px] text-lingua-purple">
                 ¡Hola!
               </Text>
-              <View style={[styles.tail, styles.tailPurple]} />
+              <View className="absolute -bottom-[5px] left-[22px] h-3 w-3 rotate-45 rounded-br-[3px] bg-lingua-bubble-purple" />
             </View>
 
-            <View style={[styles.bubble, styles.bubbleNihao]}>
-              <Text style={[styles.bubbleText, styles.bubbleTextRed]}>
+            <View className="onboarding-bubble -right-1 top-[120px] z-10 rotate-3 bg-lingua-bubble-peach">
+              <Text className="font-poppins-semibold text-[18px] text-lingua-error">
                 你好！
               </Text>
-              <View style={[styles.tail, styles.tailPeach]} />
+              <View className="absolute -bottom-[5px] left-[22px] h-3 w-3 rotate-45 rounded-br-[3px] bg-lingua-bubble-peach" />
             </View>
           </View>
         </View>
 
         {/* Get Started */}
-        <TouchableOpacity style={styles.button} activeOpacity={0.85}>
-          <Text style={styles.buttonText}>Get Started</Text>
-          <Text style={styles.buttonChevron}>›</Text>
+        <TouchableOpacity className="onboarding-button h-14" activeOpacity={0.85}>
+          <Text className="font-poppins-semibold text-[18px] text-white">
+            Get Started
+          </Text>
+          <Text className="absolute right-6 font-poppins-semibold text-[24px] text-white">
+            ›
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -74,137 +80,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
   },
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  logoImage: {
-    width: 48,
-    height: 48,
-  },
-  logoText: {
-    fontFamily: "Poppins-Bold",
-    fontSize: 36,
-    color: "#0D132B",
-  },
-  heading: {
-    fontFamily: "Poppins-Bold",
-    fontSize: 32,
-    lineHeight: 38,
-    color: "#0D132B",
-    marginTop: 32,
-  },
-  headingAccent: {
-    color: "#6C4EF5",
-  },
-  subtitle: {
-    fontFamily: "Poppins",
-    fontSize: 16,
-    lineHeight: 24,
-    color: "#6B7280",
-    marginTop: 12,
-  },
-  mascotArea: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  mascotWrap: {
-    position: "relative",
-    width: 300,
-    height: 320,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  mascotImage: {
-    width: 240,
-    height: 279,
-  },
-  bubble: {
-    position: "absolute",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 16,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    zIndex: 10,
-  },
-  bubbleHello: {
-    left: 0,
-    top: 8,
-    backgroundColor: "#EAF2FF",
-    transform: [{ rotate: "-6deg" }],
-  },
-  bubbleHola: {
-    right: 0,
-    top: 0,
-    backgroundColor: "#F1EBFF",
-    transform: [{ rotate: "3deg" }],
-  },
-  bubbleNihao: {
-    right: -4,
-    top: 120,
-    backgroundColor: "#FFF1E6",
-    transform: [{ rotate: "3deg" }],
-  },
-  bubbleText: {
-    fontFamily: "Poppins-SemiBold",
-    fontSize: 18,
-  },
-  bubbleTextDark: {
-    color: "#0D132B",
-  },
-  bubbleTextPurple: {
-    color: "#6C4EF5",
-  },
-  bubbleTextRed: {
-    color: "#FF4D4F",
-  },
-  tail: {
-    position: "absolute",
-    bottom: -5,
-    left: 22,
-    width: 12,
-    height: 12,
-    transform: [{ rotate: "45deg" }],
-    borderBottomRightRadius: 3,
-  },
-  tailBlue: {
-    backgroundColor: "#EAF2FF",
-  },
-  tailPurple: {
-    backgroundColor: "#F1EBFF",
-  },
-  tailPeach: {
-    backgroundColor: "#FFF1E6",
-  },
-  button: {
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: "#6C4EF5",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  buttonText: {
-    fontFamily: "Poppins-SemiBold",
-    fontSize: 18,
-    color: "#FFFFFF",
-  },
-  buttonChevron: {
-    position: "absolute",
-    right: 24,
-    fontFamily: "Poppins-SemiBold",
-    fontSize: 24,
-    color: "#FFFFFF",
-  },
+  // React Native Web applies intrinsic image dimensions inline, overriding CSS classes.
+  logoImage: { width: 48, height: 48 },
+  mascotImage: { width: 240, height: 279 },
 });

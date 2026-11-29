@@ -35,6 +35,14 @@ npm run reset-project
 
 This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
 
+### NativeWind v5
+
+The app uses NativeWind `5.0.0-rc.1` with its matching `react-native-css` `3.1.0-rc.1` peer. The v5 setup is in `metro.config.js`, `postcss.config.mjs`, `global.css`, and the root layout. Do not add the NativeWind v4 Babel preset. The published v5 installation guide currently documents RC0; keep the engine version matched to the NativeWind version in `package.json`.
+
+On Expo SDK 58, a newly added utility class was not always included in the development CSS after Fast Refresh, even after reloading the page. If a new class has no effect, stop Metro and restart it with `npx expo start --clear`. This workaround does not establish that native-device rendering has been verified.
+
+React Native Web applies an image's intrinsic dimensions as inline styles, which override sizing classes. Set explicit image dimensions via `style` when this occurs. `SafeAreaView` also uses `style` per the project conventions. Native exports currently report dropped web-only CSS declarations; test screens on iOS and Android before relying on those styles. The reference `DesignSystemDemo` also contains its own native-incompatible CSS variable styles and requires separate cleanup before use on devices.
+
 ### Other setup steps
 
 - To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
