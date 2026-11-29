@@ -1,23 +1,24 @@
-import expoLogo from "@/assets/images/expo-logo.png";
-import expoBadge from "@/assets/images/expo-badge.png";
-import expoBadgeWhite from "@/assets/images/expo-badge-white.png";
-import logoGlow from "@/assets/images/logo-glow.png";
-import reactLogo from "@/assets/images/react-logo.png";
-import reactLogo2x from "@/assets/images/react-logo@2x.png";
-import reactLogo3x from "@/assets/images/react-logo@3x.png";
-import tutorialWeb from "@/assets/images/tutorial-web.png";
-import splashIcon from "@/assets/images/splash-icon.png";
-import icon from "@/assets/images/icon.png";
-import favicon from "@/assets/images/favicon.png";
-import androidIconBackground from "@/assets/images/android-icon-background.png";
-import androidIconForeground from "@/assets/images/android-icon-foreground.png";
-import androidIconMonochrome from "@/assets/images/android-icon-monochrome.png";
-import homeIcon from "@/assets/images/tabIcons/home.png";
-import homeIcon2x from "@/assets/images/tabIcons/home@2x.png";
-import homeIcon3x from "@/assets/images/tabIcons/home@3x.png";
-import exploreIcon from "@/assets/images/tabIcons/explore.png";
-import exploreIcon2x from "@/assets/images/tabIcons/explore@2x.png";
-import exploreIcon3x from "@/assets/images/tabIcons/explore@3x.png";
+// Image imports - using require for React Native compatibility
+const expoLogo = require('@/assets/images/expo-logo.png');
+const expoBadge = require('@/assets/images/expo-badge.png');
+const expoBadgeWhite = require('@/assets/images/expo-badge-white.png');
+const logoGlow = require('@/assets/images/logo-glow.png');
+const reactLogo = require('@/assets/images/react-logo.png');
+const reactLogo2x = require('@/assets/images/react-logo@2x.png');
+const reactLogo3x = require('@/assets/images/react-logo@3x.png');
+const tutorialWeb = require('@/assets/images/tutorial-web.png');
+const splashIcon = require('@/assets/images/splash-icon.png');
+const icon = require('@/assets/images/icon.png');
+const favicon = require('@/assets/images/favicon.png');
+const androidIconBackground = require('@/assets/images/android-icon-background.png');
+const androidIconForeground = require('@/assets/images/android-icon-foreground.png');
+const androidIconMonochrome = require('@/assets/images/android-icon-monochrome.png');
+const homeIcon = require('@/assets/images/tabIcons/home.png');
+const homeIcon2x = require('@/assets/images/tabIcons/home@2x.png');
+const homeIcon3x = require('@/assets/images/tabIcons/home@3x.png');
+const exploreIcon = require('@/assets/images/tabIcons/explore.png');
+const exploreIcon2x = require('@/assets/images/tabIcons/explore@2x.png');
+const exploreIcon3x = require('@/assets/images/tabIcons/explore@3x.png');
 
 export const images = {
   expoLogo,
@@ -41,3 +42,5 @@ export const images = {
   exploreIcon2x,
   exploreIcon3x,
 };
+
+export type ImageKey = keyof typeof images;
