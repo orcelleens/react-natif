@@ -319,33 +319,51 @@
 }
 
 @utility btn-primary {
-  @apply btn-base bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700
          focus:ring-primary-500 shadow-lg shadow-primary-500/25;
 }
 
 @utility btn-secondary {
-  @apply btn-base bg-background-elevated text-foreground-primary border border-border-medium
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-background-elevated text-foreground-primary border border-border-medium
          hover:bg-background-tertiary active:bg-background-secondary
          focus:ring-border-medium;
 }
 
 @utility btn-accent {
-  @apply btn-base bg-accent-500 text-background-primary hover:bg-accent-400 active:bg-accent-600
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-accent-500 text-background-primary hover:bg-accent-400 active:bg-accent-600
          focus:ring-accent-500 shadow-lg shadow-accent-500/25;
 }
 
 @utility btn-success {
-  @apply btn-base bg-success-500 text-white hover:bg-success-600 active:bg-success-700
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-success-500 text-white hover:bg-success-600 active:bg-success-700
          focus:ring-success-500 shadow-lg shadow-success-500/25;
 }
 
 @utility btn-ghost {
-  @apply btn-base bg-transparent text-foreground-primary hover:bg-background-tertiary
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-transparent text-foreground-primary hover:bg-background-tertiary
          active:bg-background-secondary focus:ring-border-medium;
 }
 
 @utility btn-outline {
-  @apply btn-base bg-transparent border-2 border-current text-foreground-primary
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none
+         bg-transparent border-2 border-current text-foreground-primary
          hover:bg-background-tertiary active:bg-background-secondary focus:ring-current;
 }
 
@@ -364,19 +382,23 @@
 }
 
 @utility badge-primary {
-  @apply badge bg-primary-500/15 text-primary-400 border border-primary-500/30;
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-primary-500/15 text-primary-400 border border-primary-500/30;
 }
 
 @utility badge-accent {
-  @apply badge bg-accent-500/15 text-accent-400 border border-accent-500/30;
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-accent-500/15 text-accent-400 border border-accent-500/30;
 }
 
 @utility badge-success {
-  @apply badge bg-success-500/15 text-success-400 border border-success-500/30;
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-success-500/15 text-success-400 border border-success-500/30;
 }
 
 @utility badge-error {
-  @apply badge bg-error-500/15 text-error-400 border border-error-500/30;
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-error-500/15 text-error-400 border border-error-500/30;
 }
 
 /* Animation */
