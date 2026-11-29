@@ -1,343 +1,358 @@
 /**
- * Design System Demo Component
- * Shows all the design tokens in action
- * Use this to verify the design system is working correctly
+ * Lingua Design System Showcase Component
+ * Replicates 01-design-system.png pixel-for-pixel using NativeWind utilities and theme tokens
  */
 
-import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
-import { cn } from '@/lib/cn';
+import React from "react";
+import { Image, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { images } from "@/constants/images";
+import { cn, colors, typography } from "@/theme";
+
+interface ColorSwatchItem {
+  name: string;
+  hex: string;
+  bgClassName: string;
+  hasBorder?: boolean;
+}
+
+const PRIMARY_SWATCHES: ColorSwatchItem[] = [
+  {
+    name: "LINGUA PURPLE",
+    hex: colors.primary.purple,
+    bgClassName: "bg-lingua-purple",
+  },
+  {
+    name: "LINGUA DEEP PURPLE",
+    hex: colors.primary.deepPurple,
+    bgClassName: "bg-lingua-deep-purple",
+  },
+  {
+    name: "LINGUA BLUE",
+    hex: colors.primary.blue,
+    bgClassName: "bg-lingua-blue",
+  },
+  {
+    name: "LINGUA GREEN",
+    hex: colors.primary.green,
+    bgClassName: "bg-lingua-green",
+  },
+];
+
+const SEMANTIC_SWATCHES: ColorSwatchItem[] = [
+  {
+    name: "SUCCESS",
+    hex: colors.semantic.success,
+    bgClassName: "bg-success",
+  },
+  {
+    name: "WARNING",
+    hex: colors.semantic.warning,
+    bgClassName: "bg-warning",
+  },
+  {
+    name: "STREAK",
+    hex: colors.semantic.streak,
+    bgClassName: "bg-streak",
+  },
+  {
+    name: "ERROR",
+    hex: colors.semantic.error,
+    bgClassName: "bg-error",
+  },
+  {
+    name: "INFO",
+    hex: colors.semantic.info,
+    bgClassName: "bg-info",
+  },
+];
+
+const NEUTRAL_SWATCHES: ColorSwatchItem[] = [
+  {
+    name: "TEXT / PRIMARY",
+    hex: colors.neutrals.textPrimary,
+    bgClassName: "bg-text-primary",
+  },
+  {
+    name: "TEXT / SECONDARY",
+    hex: colors.neutrals.textSecondary,
+    bgClassName: "bg-text-secondary",
+  },
+  {
+    name: "BORDER",
+    hex: colors.neutrals.border,
+    bgClassName: "bg-border",
+  },
+  {
+    name: "SURFACE",
+    hex: colors.neutrals.surface,
+    bgClassName: "bg-surface",
+  },
+  {
+    name: "BACKGROUND",
+    hex: colors.neutrals.background,
+    bgClassName: "bg-background",
+    hasBorder: true,
+  },
+];
+
+interface TypographySpecRow {
+  label: string;
+  labelClassName: string;
+  usage: string;
+  size: string;
+  weight: string;
+  lineHeight: string;
+}
+
+const TYPOGRAPHY_ROWS: TypographySpecRow[] = [
+  {
+    label: typography.h1.label,
+    labelClassName: "typo-h1",
+    usage: typography.h1.usage,
+    size: `${typography.h1.fontSize}px`,
+    weight: typography.h1.weightName,
+    lineHeight: String(typography.h1.lineHeightMultiplier),
+  },
+  {
+    label: typography.h2.label,
+    labelClassName: "typo-h2",
+    usage: typography.h2.usage,
+    size: `${typography.h2.fontSize}px`,
+    weight: typography.h2.weightName,
+    lineHeight: String(typography.h2.lineHeightMultiplier),
+  },
+  {
+    label: typography.h3.label,
+    labelClassName: "typo-h3",
+    usage: typography.h3.usage,
+    size: `${typography.h3.fontSize}px`,
+    weight: typography.h3.weightName,
+    lineHeight: String(typography.h3.lineHeightMultiplier),
+  },
+  {
+    label: typography.h4.label,
+    labelClassName: "typo-h4 font-poppins-semibold",
+    usage: typography.h4.usage,
+    size: `${typography.h4.fontSize}px`,
+    weight: typography.h4.weightName,
+    lineHeight: String(typography.h4.lineHeightMultiplier),
+  },
+  {
+    label: typography.bodyLarge.label,
+    labelClassName: "typo-body-lg font-poppins-medium",
+    usage: typography.bodyLarge.usage,
+    size: `${typography.bodyLarge.fontSize}px`,
+    weight: typography.bodyLarge.weightName,
+    lineHeight: String(typography.bodyLarge.lineHeightMultiplier),
+  },
+  {
+    label: typography.bodyMedium.label,
+    labelClassName: "typo-body-md font-poppins-medium",
+    usage: typography.bodyMedium.usage,
+    size: `${typography.bodyMedium.fontSize}px`,
+    weight: typography.bodyMedium.weightName,
+    lineHeight: String(typography.bodyMedium.lineHeightMultiplier),
+  },
+  {
+    label: typography.bodySmall.label,
+    labelClassName: "typo-body-sm font-poppins-medium",
+    usage: typography.bodySmall.usage,
+    size: `${typography.bodySmall.fontSize}px`,
+    weight: typography.bodySmall.weightName,
+    lineHeight: String(typography.bodySmall.lineHeightMultiplier),
+  },
+  {
+    label: typography.caption.label,
+    labelClassName: "typo-caption text-[13px]",
+    usage: typography.caption.usage,
+    size: `${typography.caption.fontSize}px`,
+    weight: typography.caption.weightName,
+    lineHeight: String(typography.caption.lineHeightMultiplier),
+  },
+];
+
+function SectionHeader({ title }: { title: string }) {
+  return (
+    <View className="flex-row items-center gap-4">
+      <Text className="ds-section__title">{title}</Text>
+      <View className="flex-1 h-[1px] bg-border/60" />
+    </View>
+  );
+}
+
+function SwatchGroup({
+  title,
+  items,
+  large = false,
+}: {
+  title: string;
+  items: ColorSwatchItem[];
+  large?: boolean;
+}) {
+  return (
+    <View className="mt-7">
+      <Text className="ds-section__group-label mb-3.5">{title}</Text>
+      <View className="flex-row flex-wrap gap-y-5 gap-x-4">
+        {items.map((item) => (
+          <View
+            key={item.name}
+            className={cn(large ? "w-[116px]" : "w-[92px]")}
+          >
+            <View
+              className={cn(
+                large ? "w-[88px] h-[88px] rounded-[14px]" : "w-[68px] h-[68px] rounded-[12px]",
+                item.bgClassName,
+                item.hasBorder && "border border-border",
+              )}
+              style={styles.swatchShadow}
+            />
+            <Text className="font-poppins-medium text-[11px] leading-[15px] text-text-primary mt-2.5 tracking-[0.2px]">
+              {item.name}
+            </Text>
+            <Text className="typo-caption mt-0.5">{item.hex}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 export default function DesignSystemDemo() {
   return (
-    <ScrollView className="flex-1 bg-background-primary" contentContainerStyle={styles.container}>
-      {/* Color Palette */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Color Palette</Text>
-
-        <View style={styles.colorRow}>
-          {['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'].map((shade) => (
-            <View key={shade} style={styles.colorSwatch}>
-              <View style={[styles.swatch, { backgroundColor: `var(--color-primary-${shade})` }]} />
-              <Text className="textStyles.caption mt-1 text-center">{shade}</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        className="flex-1 bg-surface/60"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="w-full max-w-[1280px] self-center flex-col lg:flex-row gap-6">
+          {/* Left Column: BRAND + COLORS */}
+          <View className="flex-1 gap-6">
+            {/* BRAND Card */}
+            <View className="ds-card" style={styles.cardShadow}>
+              <SectionHeader title="BRAND" />
+              <View className="flex-row items-center justify-center sm:justify-start py-6 sm:pl-6 gap-4">
+                <Image
+                  source={images.mascotLogo}
+                  className="w-[96px] h-[96px]"
+                  resizeMode="contain"
+                />
+                <Text className="font-poppins-semibold text-[48px] leading-[58px] text-text-primary tracking-[-0.5px]">
+                  lingua
+                </Text>
+              </View>
             </View>
-          ))}
-        </View>
-      </View>
 
-      {/* Semantic Colors */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Semantic Colors</Text>
-        <View style={styles.colorGrid}>
-          {[
-            { name: 'Background Primary', color: 'var(--color-background-primary)' },
-            { name: 'Background Secondary', color: 'var(--color-background-secondary)' },
-            { name: 'Background Card', color: 'var(--color-background-card)' },
-            { name: 'Foreground Primary', color: 'var(--color-foreground-primary)' },
-            { name: 'Foreground Secondary', color: 'var(--color-foreground-secondary)' },
-            { name: 'Border Light', color: 'var(--color-border-light)' },
-            { name: 'Border Medium', color: 'var(--color-border-medium)' },
-          ].map(({ name, color }) => (
-            <View key={name} style={styles.semanticSwatch}>
-              <View style={[styles.swatch, { backgroundColor: color }]} />
-              <Text className="textStyles.caption mt-1 text-center">{name}</Text>
+            {/* COLORS Card */}
+            <View className="ds-card flex-1" style={styles.cardShadow}>
+              <SectionHeader title="COLORS" />
+
+              <SwatchGroup title="PRIMARY" items={PRIMARY_SWATCHES} large />
+              <SwatchGroup title="SEMANTIC" items={SEMANTIC_SWATCHES} />
+              <SwatchGroup title="NEUTRALS" items={NEUTRAL_SWATCHES} />
             </View>
-          ))}
-        </View>
-      </View>
+          </View>
 
-      {/* Typography */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Typography</Text>
-        <View style={styles.typoGrid}>
-          {[
-            { style: 'textStyles.h1', label: 'H1 - Display' },
-            { style: 'textStyles.h2', label: 'H2 - Display' },
-            { style: 'textStyles.h3', label: 'H3 - Display' },
-            { style: 'textStyles.h4', label: 'H4 - Display' },
-            { style: 'textStyles.h5', label: 'H5 - Display' },
-            { style: 'textStyles.h6', label: 'H6 - Display' },
-            { style: 'textStyles.body-lg', label: 'Body Large' },
-            { style: 'textStyles.body', label: 'Body' },
-            { style: 'textStyles.body-sm', label: 'Body Small' },
-            { style: 'textStyles.label', label: 'Label' },
-            { style: 'textStyles.caption', label: 'Caption' },
-            { style: 'textStyles.overline', label: 'Overline' },
-          ].map(({ style, label }) => (
-            <View key={label} style={styles.typoItem}>
-              <Text className={cn(style, 'textStyles.body')}>{label}</Text>
-              <Text className={cn(style, 'mt-1')}>The quick brown fox jumps</Text>
+          {/* Right Column: TYPOGRAPHY */}
+          <View className="flex-1">
+            <View className="ds-card flex-1" style={styles.cardShadow}>
+              <SectionHeader title="TYPOGRAPHY" />
+
+              {/* Font Family Header */}
+              <View className="mt-7">
+                <Text className="ds-section__group-label">FONT FAMILY</Text>
+                <Text className="font-poppins-semibold text-[44px] leading-[56px] text-text-primary mt-2">
+                  Poppins
+                </Text>
+                <Text className="typo-body-sm text-text-secondary mt-2 max-w-[420px]">
+                  Poppins is a modern, geometric sans-serif typeface that provides
+                  excellent readability and a friendly personality.
+                </Text>
+              </View>
+
+              {/* Type Scale Table */}
+              <View className="mt-10 gap-7">
+                {TYPOGRAPHY_ROWS.map((row) => (
+                  <View
+                    key={row.label}
+                    className="flex-row items-center justify-between gap-2"
+                  >
+                    <View className="w-[116px] sm:w-[136px]">
+                      <Text className={row.labelClassName}>{row.label}</Text>
+                    </View>
+
+                    <View className="flex-1 min-w-[110px]">
+                      <Text className="typo-body-sm text-text-secondary">
+                        {row.usage}
+                      </Text>
+                    </View>
+
+                    <View className="w-[46px]">
+                      <Text className="typo-body-sm text-text-secondary">
+                        {row.size}
+                      </Text>
+                    </View>
+
+                    <View className="w-[72px]">
+                      <Text className="typo-body-sm text-text-secondary">
+                        {row.weight}
+                      </Text>
+                    </View>
+
+                    <View className="w-[28px] items-end">
+                      <Text className="typo-body-sm text-text-secondary">
+                        {row.lineHeight}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
             </View>
-          ))}
+          </View>
         </View>
-      </View>
-
-      {/* Buttons */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Buttons</Text>
-        <View style={styles.buttonRow}>
-          <TouchableOpacity className={cn('btn-primary btn', 'px-6 py-3')}>
-            <Text className="btn">Primary</Text>
-          </TouchableOpacity>
-          <TouchableOpacity className={cn('btn-secondary btn', 'px-6 py-3')}>
-            <Text className="btn">Secondary</Text>
-          </TouchableOpacity>
-          <TouchableOpacity className={cn('btn-accent btn', 'px-6 py-3')}>
-            <Text className="btn">Accent</Text>
-          </TouchableOpacity>
-          <TouchableOpacity className={cn('btn-success btn', 'px-6 py-3')}>
-            <Text className="btn">Success</Text>
-          </TouchableOpacity>
-          <TouchableOpacity className={cn('btn-ghost btn', 'px-6 py-3')}>
-            <Text className="btn">Ghost</Text>
-          </TouchableOpacity>
-          <TouchableOpacity className={cn('btn-outline btn', 'px-6 py-3')}>
-            <Text className="btn">Outline</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Badges */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Badges</Text>
-        <View style={styles.badgeRow}>
-          <Text className="badge-primary">Primary</Text>
-          <Text className="badge-accent">Accent</Text>
-          <Text className="badge-success">Success</Text>
-          <Text className="badge-error">Error</Text>
-        </View>
-      </View>
-
-      {/* Cards */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Cards</Text>
-        <View className="card-base p-4" style={styles.card}>
-          <Text className="textStyles.h5 mb-2">Card Base</Text>
-          <Text className="textStyles.body text-foreground-secondary">
-            This is a base card with dark theme styling.
-          </Text>
-        </View>
-        <View className="card-elevated p-4 mt-3" style={styles.card}>
-          <Text className="textStyles.h5 mb-2">Card Elevated</Text>
-          <Text className="textStyles.body text-foreground-secondary">
-            This is an elevated card with stronger shadow.
-          </Text>
-        </View>
-      </View>
-
-      {/* Inputs */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Input</Text>
-        <TextInput className="input-base" placeholder="Enter text..." style={[styles.input, { height: 48 }]} />
-        <TextInput className="input-base mt-3" placeholder="Disabled input" style={[styles.input, { height: 48 }]} editable={false} />
-      </View>
-
-      {/* Shadows */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Shadows</Text>
-        <View style={styles.shadowRow}>
-          {['sm', 'md', 'lg', 'xl', '2xl', 'dark-sm', 'dark-md', 'dark-lg', 'dark-xl'].map((shadow) => (
-            <View key={shadow} style={styles.shadowBox}>
-              <View style={[styles.shadowInner, styles[`shadow${shadow.charAt(0).toUpperCase() + shadow.slice(1)}` as keyof typeof styles]]} />
-              <Text className="textStyles.caption mt-1 text-center">{shadow}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Spacing */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Spacing Scale</Text>
-        <View style={styles.spacingRow}>
-          {[1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((space) => (
-            <View key={space} style={styles.spacingBox}>
-              <View style={[styles.spacingBar, { backgroundColor: 'var(--color-primary-500)' }, { height: space * 4 }]} />
-              <Text className="textStyles.caption mt-1 text-center">{space}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Border Radius */}
-      <View style={styles.section}>
-        <Text className="textStyles.h3 mb-4">Border Radius</Text>
-        <View style={styles.radiusRow}>
-          {['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full'].map((radius) => (
-            <View key={radius} style={styles.radiusBox}>
-              <View style={[styles.radiusInner, styles[`radius${radius.charAt(0).toUpperCase() + radius.slice(1)}` as keyof typeof styles], { backgroundColor: 'var(--color-primary-500)' }]} />
-              <Text className="textStyles.caption mt-1 text-center">{radius}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#FAFBFE",
+  },
+  scrollContent: {
     padding: 20,
     paddingBottom: 40,
+    flexGrow: 1,
   },
-  section: {
-    marginBottom: 32,
-  },
-  colorRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  colorSwatch: {
-    width: 36,
-    alignItems: 'center',
-  },
-  colorGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  semanticSwatch: {
-    width: 100,
-    alignItems: 'center',
-  },
-  swatch: {
-    width: '100%',
-    height: 48,
-    borderRadius: 8,
-  },
-  typoGrid: {
-    gap: 16,
-  },
-  typoItem: {
-    gap: 4,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  card: {
-    // card styles applied via className
-  },
-  shadowRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  shadowBox: {
-    width: 80,
-    alignItems: 'center',
-  },
-  shadowInner: {
-    width: 60,
-    height: 60,
-    backgroundColor: '#0d1739',
-    borderRadius: 12,
-  },
-  shadowSm: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  shadowMd: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  shadowLg: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 15,
-    elevation: 8,
-  },
-  shadowXl: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.1,
-    shadowRadius: 25,
-    elevation: 12,
-  },
-  shadow2xl: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 25 },
-    shadowOpacity: 0.25,
-    shadowRadius: 50,
-    elevation: 16,
-  },
-  shadowDarkSm: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  shadowDarkMd: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-    elevation: 6,
-  },
-  shadowDarkLg: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    elevation: 12,
-  },
-  shadowDarkXl: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.5,
-    shadowRadius: 25,
-    elevation: 16,
-  },
-  spacingRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  spacingBox: {
-    alignItems: 'center',
-  },
-  spacingBar: {
-    width: 24,
-    borderRadius: 4,
-  },
-  radiusRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  radiusBox: {
-    width: 60,
-    alignItems: 'center',
-  },
-  radiusInner: {
-    width: 60,
-    height: 60,
-  },
-  radiusNone: { borderRadius: 0 },
-  radiusXs: { borderRadius: 2 },
-  radiusSm: { borderRadius: 4 },
-  radiusMd: { borderRadius: 6 },
-  radiusLg: { borderRadius: 8 },
-  radiusXl: { borderRadius: 12 },
-  radius2xl: { borderRadius: 16 },
-  radius3xl: { borderRadius: 24 },
-  radiusFull: { borderRadius: 9999 },
-  input: {
-    // input styles applied via className
-  },
+  cardShadow: Platform.select({
+    ios: {
+      shadowColor: "#0D132B",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.04,
+      shadowRadius: 16,
+    },
+    android: {
+      elevation: 2,
+    },
+    default: {
+      boxShadow: "0px 4px 24px rgba(13, 19, 43, 0.04)",
+    },
+  }),
+  swatchShadow: Platform.select({
+    ios: {
+      shadowColor: "#0D132B",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 6,
+    },
+    android: {
+      elevation: 1,
+    },
+    default: {
+      boxShadow: "0px 2px 6px rgba(13, 19, 43, 0.05)",
+    },
+  }),
 });
