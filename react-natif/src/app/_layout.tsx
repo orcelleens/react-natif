@@ -1,4 +1,4 @@
-import "@/../global.css";
+import "../../global.css";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
@@ -25,6 +25,12 @@ import {
   JetBrainsMono_500Medium,
 } from "@expo-google-fonts/jetbrains-mono";
 
+// Poppins - brand font (local TTFs from assets)
+const PoppinsRegular = require("../../assets/assets/fonts/Poppins-Regular.ttf");
+const PoppinsMedium = require("../../assets/assets/fonts/Poppins-Medium.ttf");
+const PoppinsSemiBold = require("../../assets/assets/fonts/Poppins-SemiBold.ttf");
+const PoppinsBold = require("../../assets/assets/fonts/Poppins-Bold.ttf");
+
 SplashScreen.preventAutoHideAsync();
 
 const fontMap = {
@@ -43,6 +49,12 @@ const fontMap = {
   // JetBrains Mono - Monospace font
   'JetBrainsMono': JetBrainsMono_400Regular,
   'JetBrainsMono-Medium': JetBrainsMono_500Medium,
+
+  // Poppins - Polygo brand font
+  'Poppins': PoppinsRegular,
+  'Poppins-Medium': PoppinsMedium,
+  'Poppins-SemiBold': PoppinsSemiBold,
+  'Poppins-Bold': PoppinsBold,
 };
 
 export default function RootLayout() {
@@ -63,7 +75,12 @@ export default function RootLayout() {
     );
   }
 
-  return <Stack />;
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+    </Stack>
+  );
 }
 
 const styles = StyleSheet.create({
