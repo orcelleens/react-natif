@@ -113,6 +113,20 @@
   --color-border-medium: #334155;
   --color-border-dark: #475569;
 
+  /* Polygo Brand Colors (light theme - from design system) */
+  --color-lingua-purple: #6c4ef5;
+  --color-lingua-deep: #5b3bf6;
+  --color-lingua-blue: #4d8bff;
+  --color-lingua-green: #21c16b;
+  --color-lingua-text: #0d132b;
+  --color-lingua-muted: #6b7280;
+  --color-lingua-surface: #f6f7fb;
+  --color-lingua-border: #e5e7eb;
+  --color-lingua-error: #ff4d4f;
+  --color-lingua-bubble-blue: #eaf2ff;
+  --color-lingua-bubble-purple: #f1ebff;
+  --color-lingua-bubble-peach: #fff1e6;
+
   /* Spacing */
   --spacing-0: 0;
   --spacing-1: 0.25rem;
@@ -188,6 +202,10 @@
   --font-sans: Inter, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+  --font-poppins-medium: "Poppins-Medium", sans-serif;
+  --font-poppins-semibold: "Poppins-SemiBold", sans-serif;
+  --font-poppins-bold: "Poppins-Bold", sans-serif;
 
   /* Shadows */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -495,4 +513,13 @@
   &::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-border-dark);
   }
+}
+
+/* Onboarding (BEM utilities) */
+@utility onboarding-button {
+  @apply flex-row items-center justify-center rounded-2xl bg-lingua-purple;
+}
+
+@utility onboarding-bubble {
+  @apply absolute items-center justify-center rounded-2xl px-5 py-3;
 }

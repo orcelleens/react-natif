@@ -1,5 +1,5 @@
-import DesignSystemDemo from '@/components/DesignSystemDemo';
+import Onboarding from "./onboarding";
 
 export default function Index() {
-  return <DesignSystemDemo />;
+  return <Onboarding />;
 }
