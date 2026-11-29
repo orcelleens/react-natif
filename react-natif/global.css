@@ -1,5 +1,7 @@
-@plugin "nativewind";
-@import "tailwindcss";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
 
 @theme {
   /* Colors - Primary Brand (Purple) */
@@ -279,199 +281,196 @@
 }
 
 /* Utilities */
-@layer utilities {
-  /* Text gradient */
-  .text-gradient-primary {
-    @apply bg-gradient-to-r from-primary-500 via-primary-600 to-primary-400 bg-clip-text text-transparent;
-  }
+@utility text-gradient-primary {
+  @apply bg-gradient-to-r from-primary-500 via-primary-600 to-primary-400 bg-clip-text text-transparent;
+}
 
-  .text-gradient-accent {
-    @apply bg-gradient-to-r from-accent-400 via-accent-500 to-accent-300 bg-clip-text text-transparent;
-  }
+@utility text-gradient-accent {
+  @apply bg-gradient-to-r from-accent-400 via-accent-500 to-accent-300 bg-clip-text text-transparent;
+}
 
-  .text-gradient-success {
-    @apply bg-gradient-to-r from-success-400 via-success-500 to-teal-400 bg-clip-text text-transparent;
-  }
+@utility text-gradient-success {
+  @apply bg-gradient-to-r from-success-400 via-success-500 to-teal-400 bg-clip-text text-transparent;
+}
 
-  /* Glass morphism */
-  .glass {
-    @apply bg-white/5 backdrop-blur-md border border-white/10;
-  }
+/* Glass morphism */
+@utility glass {
+  @apply bg-white/5 backdrop-blur-md border border-white/10;
+}
 
-  .glass-dark {
-    @apply bg-background-card/80 backdrop-blur-md border border-border-light;
-  }
+@utility glass-dark {
+  @apply bg-background-card/80 backdrop-blur-md border border-border-light;
+}
 
-  /* Card base */
-  .card-base {
-    @apply bg-background-card rounded-2xl border border-border-light shadow-dark-lg;
-  }
+/* Card base */
+@utility card-base {
+  @apply bg-background-card rounded-2xl border border-border-light shadow-dark-lg;
+}
 
-  .card-elevated {
-    @apply bg-background-elevated rounded-2xl border border-border-medium shadow-dark-xl;
-  }
+@utility card-elevated {
+  @apply bg-background-elevated rounded-2xl border border-border-medium shadow-dark-xl;
+}
 
-  /* Button base */
-  .btn-base {
-    @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
-           focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
-           disabled:opacity-50 disabled:pointer-events-none;
-  }
+/* Button base */
+@utility btn-base {
+  @apply inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 ease-out
+         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background-primary
+         disabled:opacity-50 disabled:pointer-events-none;
+}
 
-  .btn-primary {
-    @apply btn-base bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700
-           focus:ring-primary-500 shadow-lg shadow-primary-500/25;
-  }
+@utility btn-primary {
+  @apply btn-base bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700
+         focus:ring-primary-500 shadow-lg shadow-primary-500/25;
+}
 
-  .btn-secondary {
-    @apply btn-base bg-background-elevated text-foreground-primary border border-border-medium
-           hover:bg-background-tertiary active:bg-background-secondary
-           focus:ring-border-medium;
-  }
+@utility btn-secondary {
+  @apply btn-base bg-background-elevated text-foreground-primary border border-border-medium
+         hover:bg-background-tertiary active:bg-background-secondary
+         focus:ring-border-medium;
+}
 
-  .btn-accent {
-    @apply btn-base bg-accent-500 text-background-primary hover:bg-accent-400 active:bg-accent-600
-           focus:ring-accent-500 shadow-lg shadow-accent-500/25;
-  }
+@utility btn-accent {
+  @apply btn-base bg-accent-500 text-background-primary hover:bg-accent-400 active:bg-accent-600
+         focus:ring-accent-500 shadow-lg shadow-accent-500/25;
+}
 
-  .btn-success {
-    @apply btn-base bg-success-500 text-white hover:bg-success-600 active:bg-success-700
-           focus:ring-success-500 shadow-lg shadow-success-500/25;
-  }
+@utility btn-success {
+  @apply btn-base bg-success-500 text-white hover:bg-success-600 active:bg-success-700
+         focus:ring-success-500 shadow-lg shadow-success-500/25;
+}
 
-  .btn-ghost {
-    @apply btn-base bg-transparent text-foreground-primary hover:bg-background-tertiary
-           active:bg-background-secondary focus:ring-border-medium;
-  }
+@utility btn-ghost {
+  @apply btn-base bg-transparent text-foreground-primary hover:bg-background-tertiary
+         active:bg-background-secondary focus:ring-border-medium;
+}
 
-  .btn-outline {
-    @apply btn-base bg-transparent border-2 border-current text-foreground-primary
-           hover:bg-background-tertiary active:bg-background-secondary focus:ring-current;
-  }
+@utility btn-outline {
+  @apply btn-base bg-transparent border-2 border-current text-foreground-primary
+         hover:bg-background-tertiary active:bg-background-secondary focus:ring-current;
+}
 
-  /* Input base */
-  .input-base {
-    @apply w-full px-4 py-3 bg-background-tertiary border border-border-light
-           rounded-xl text-foreground-primary placeholder:text-foreground-tertiary
-           transition-all duration-200 ease-out
-           focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20
-           disabled:opacity-50 disabled:pointer-events-none;
-  }
+/* Input base */
+@utility input-base {
+  @apply w-full px-4 py-3 bg-background-tertiary border border-border-light
+         rounded-xl text-foreground-primary placeholder:text-foreground-tertiary
+         transition-all duration-200 ease-out
+         focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20
+         disabled:opacity-50 disabled:pointer-events-none;
+}
 
-  /* Badge */
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
+/* Badge */
+@utility badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
 
-  .badge-primary {
-    @apply badge bg-primary-500/15 text-primary-400 border border-primary-500/30;
-  }
+@utility badge-primary {
+  @apply badge bg-primary-500/15 text-primary-400 border border-primary-500/30;
+}
 
-  .badge-accent {
-    @apply badge bg-accent-500/15 text-accent-400 border border-accent-500/30;
-  }
+@utility badge-accent {
+  @apply badge bg-accent-500/15 text-accent-400 border border-accent-500/30;
+}
 
-  .badge-success {
-    @apply badge bg-success-500/15 text-success-400 border border-success-500/30;
-  }
+@utility badge-success {
+  @apply badge bg-success-500/15 text-success-400 border border-success-500/30;
+}
 
-  .badge-error {
-    @apply badge bg-error-500/15 text-error-400 border border-error-500/30;
-  }
+@utility badge-error {
+  @apply badge bg-error-500/15 text-error-400 border border-error-500/30;
+}
 
-  /* Animation */
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+/* Animation */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
-  @keyframes slide-up {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  @keyframes slide-down {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  @keyframes scale-in {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
-  }
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
 
-  @keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
 
-  .animate-fade-in {
-    animation: fade-in 200ms ease-out;
-  }
+@utility animate-fade-in {
+  animation: fade-in 200ms ease-out;
+}
 
-  .animate-slide-up {
-    animation: slide-up 300ms ease-out;
-  }
+@utility animate-slide-up {
+  animation: slide-up 300ms ease-out;
+}
 
-  .animate-slide-down {
-    animation: slide-down 300ms ease-out;
-  }
+@utility animate-slide-down {
+  animation: slide-down 300ms ease-out;
+}
 
-  .animate-scale-in {
-    animation: scale-in 200ms ease-out;
-  }
+@utility animate-scale-in {
+  animation: scale-in 200ms ease-out;
+}
 
-  .animate-pulse-soft {
-    animation: pulse-soft 2s ease-in-out infinite;
-  }
+@utility animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
 
-  /* Gradient backgrounds */
-  .bg-gradient-primary {
-    @apply bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900;
-  }
+/* Gradient backgrounds */
+@utility bg-gradient-primary {
+  @apply bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900;
+}
 
-  .bg-gradient-accent {
-    @apply bg-gradient-to-br from-accent-500 via-accent-600 to-accent-700;
-  }
+@utility bg-gradient-accent {
+  @apply bg-gradient-to-br from-accent-500 via-accent-600 to-accent-700;
+}
 
-  .bg-gradient-success {
-    @apply bg-gradient-to-br from-success-500 via-success-600 to-teal-600;
-  }
+@utility bg-gradient-success {
+  @apply bg-gradient-to-br from-success-500 via-success-600 to-teal-600;
+}
 
-  .bg-gradient-mesh {
-    @apply bg-gradient-to-br from-background-primary via-background-secondary to-background-tertiary;
-  }
+@utility bg-gradient-mesh {
+  @apply bg-gradient-to-br from-background-primary via-background-secondary to-background-tertiary;
+}
 
-  /* Scrollbar */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+/* Scrollbar */
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 
-  .scrollbar-hide::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     display: none;
   }
+}
 
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-medium) transparent;
-  }
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-medium) transparent;
 
-  .scrollbar-thin::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: var(--color-border-medium);
     border-radius: 3px;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  &::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-border-dark);
   }
 }
