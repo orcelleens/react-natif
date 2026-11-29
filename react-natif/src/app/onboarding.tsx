@@ -14,7 +14,7 @@ export default function Onboarding() {
             resizeMode="contain"
           />
           <Text className="font-poppins-bold text-[36px] text-lingua-text">
-            polygo
+            muolingo
           </Text>
         </View>
 
