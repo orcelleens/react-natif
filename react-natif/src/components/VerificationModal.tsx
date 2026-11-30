@@ -15,8 +15,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 interface VerificationModalProps {
   visible: boolean;
   email?: string;
+  errorMessage?: string;
   onClose: () => void;
-  onVerify: (code: string) => void;
+  onVerify: (code: string) => void | Promise<void>;
+  onResend?: () => void | Promise<void>;
 }
 
 const CODE_LENGTH = 6;
@@ -24,8 +26,10 @@ const CODE_LENGTH = 6;
 export default function VerificationModal({
   visible,
   email,
+  errorMessage,
   onClose,
   onVerify,
+  onResend,
 }: VerificationModalProps) {
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [focusedIndex, setFocusedIndex] = useState(0);
@@ -44,14 +48,21 @@ export default function VerificationModal({
     }
   }, [visible]);
 
+  useEffect(() => {
+    if (errorMessage) {
+      hasSubmittedRef.current = false;
+    }
+  }, [errorMessage]);
+
   const submitIfComplete = (nextCode: string[]) => {
     if (!hasSubmittedRef.current && nextCode.every((digit) => digit.length === 1)) {
       hasSubmittedRef.current = true;
-      onVerify(nextCode.join(""));
+      void onVerify(nextCode.join(""));
     }
   };
 
   const handleChangeText = (index: number, text: string) => {
+    hasSubmittedRef.current = false;
     const digitsOnly = text.replace(/\D/g, "");
 
     if (digitsOnly.length === 0) {
@@ -90,6 +101,7 @@ export default function VerificationModal({
 
   const handleKeyPress = (index: number, key: string) => {
     if (key === "Backspace" && !code[index] && index > 0) {
+      hasSubmittedRef.current = false;
       const prevIndex = index - 1;
       const nextCode = [...code];
       nextCode[prevIndex] = "";
@@ -104,6 +116,9 @@ export default function VerificationModal({
     setCode(Array(CODE_LENGTH).fill(""));
     setFocusedIndex(0);
     inputRefs.current[0]?.focus();
+    if (onResend) {
+      void onResend();
+    }
   };
 
   return (
@@ -180,6 +195,12 @@ export default function VerificationModal({
                   );
                 })}
               </View>
+
+              {errorMessage ? (
+                <Text className="mb-4 typo-body-sm text-center text-lingua-error">
+                  {errorMessage}
+                </Text>
+              ) : null}
 
               {/* Resend Code */}
               <TouchableOpacity
