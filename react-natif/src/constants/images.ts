@@ -33,6 +33,7 @@ import partialReactLogo from "@/assets/images/partial-react-logo.png";
 import reactLogo from "@/assets/images/react-logo.png";
 import splashIcon from "@/assets/images/splash-icon.png";
 import streakFire from "@/assets/images/streak-fire.png";
+import teacherPortrait from "@/assets/images/teacher-portrait.png";
 import treasure from "@/assets/images/treasure.png";
 
 export const images = {
@@ -44,6 +45,8 @@ export const images = {
   palace,
   streakFire,
   treasure,
+  /** Portrait of the AI teacher shown in the Home "Next up" card */
+  teacherPortrait,
   icon,
   iconGoogle,
   iconFacebook,

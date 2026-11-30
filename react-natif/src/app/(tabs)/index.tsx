@@ -1,220 +1,150 @@
-import { useAuth, useUser } from "@clerk/expo";
-import { Link, router } from "expo-router";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useUser } from "@clerk/expo";
+import { router } from "expo-router";
+import { useBottomTabBarHeight } from "expo-router/js-tabs";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-import AppButton from "@/components/AppButton";
-import { flagImages, images } from "@/constants/images";
+import AppIcon from "@/components/AppIcon";
+import ContinueCard from "@/components/home/ContinueCard";
+import DailyGoalCard from "@/components/home/DailyGoalCard";
+import NextUpCard from "@/components/home/NextUpCard";
+import PlanList from "@/components/home/PlanList";
+import { flagImages } from "@/constants/images";
 import { getLanguageByCode } from "@/data/languages";
-import { getLessonsByLanguage } from "@/data/lessons";
-import { getUnitsByLanguage } from "@/data/units";
-import { useLearningStore } from "@/store/learningStore";
-import { colors, radius, shadows } from "@/theme";
+import { getCurrentCourse, getTodayPlan } from "@/data/plan";
+import { DAILY_GOAL_XP, useLearningStore } from "@/store/learningStore";
+import { colors } from "@/theme";
 
+const TODAYS_PLAN_TITLE = "Today\u2019s plan";
+
+/**
+ * Home tab (05-home-and-tab-navigation.png): greeting with the signed-in user and the
+ * selected language, daily goal, the course to continue, today's plan and what's next.
+ *
+ * Everything fits on one screen: the content is a flex column (no scrolling) that
+ * ends above the floating tab bar, whose real height comes from the navigator.
+ */
 export default function Home() {
-  const { signOut } = useAuth();
   const { user, isLoaded } = useUser();
-  const selectedLanguageCode = useLearningStore(
-    (state) => state.selectedLanguage
+  const tabBarHeight = useBottomTabBarHeight();
+  const selectedLanguage = useLearningStore((state) => state.selectedLanguage);
+  const completedLessonIds = useLearningStore(
+    (state) => state.completedLessonIds
   );
-  const clearSelectedLanguage = useLearningStore(
-    (state) => state.clearSelectedLanguage
+  const completedPlanItemIds = useLearningStore(
+    (state) => state.completedPlanItemIds
   );
+  const xpToday = useLearningStore((state) => state.xpToday);
+  const streakDays = useLearningStore((state) => state.streakDays);
+  const completePlanItem = useLearningStore((state) => state.completePlanItem);
 
-  if (!isLoaded || !selectedLanguageCode) {
+  // The (tabs) layout guarantees both before this screen renders; this only guards
+  // the first frame after hydration.
+  if (!isLoaded || !selectedLanguage) {
     return null;
   }
 
-  const language = getLanguageByCode(selectedLanguageCode);
-  const units = getUnitsByLanguage(selectedLanguageCode);
-  const lessons = getLessonsByLanguage(selectedLanguageCode);
-  const firstUnit = units[0];
+  const language = getLanguageByCode(selectedLanguage);
+  const course = getCurrentCourse(selectedLanguage, completedLessonIds);
 
-  const handleResetLanguage = async () => {
-    await clearSelectedLanguage();
-    router.replace("/language-selection");
-  };
+  if (!language || !course) {
+    return null;
+  }
+
+  const plan = getTodayPlan(course.lesson, completedPlanItemIds);
+  const firstName = user?.firstName || user?.username || "there";
+  // "¡Hola!" → "Hola", "Bonjour !" → "Bonjour": the greeting is followed by ", Name!"
+  const greeting = language.greeting.replace(/[¡!！\s]+/g, "");
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View className="flex-1 bg-background">
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* pb-28 keeps the content clear of the floating tab bar */}
-          <View className="app-shell px-6 pt-4 pb-28">
-            {/* Top Bar */}
-            <View className="flex-row items-center justify-between">
-              <Link href="/language-selection" asChild>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Active language ${language?.name ?? selectedLanguageCode}. Tap to change`}
-                  className="flex-row items-center gap-2.5 rounded-full border border-border bg-surface px-3.5 py-2"
-                  style={({ pressed }) => [
-                    styles.languagePill,
-                    { opacity: pressed ? 0.78 : 1 },
-                  ]}
-                >
-                  <Image
-                    source={flagImages[selectedLanguageCode]}
-                    style={styles.pillFlag}
-                    resizeMode="contain"
-                  />
-                  <Text className="typo-body-md font-poppins-semibold text-lingua-text">
-                    {language?.name}
-                  </Text>
-                  <View style={styles.pillChevron} />
-                </Pressable>
-              </Link>
-
-              <AppButton
-                title="Sign Out"
-                variant="outline"
-                size="sm"
-                onPress={() => void signOut()}
-              />
-            </View>
-
-            {/* Brand & Greeting */}
-            <View className="mt-7">
-              <View className="badge--purple self-start">
-                <Text className="typo-caption font-poppins-semibold text-lingua-purple">
-                  {language?.greeting} · Learning {language?.name}
-                </Text>
-              </View>
-
-              <Text className="typo-h1 mt-3">
-                Welcome back,{" "}
-                <Text className="text-lingua-purple">
-                  {user?.firstName || "Learner"}
-                </Text>
-                {"!"}
-              </Text>
-
-              <Text className="typo-body-lg mt-2 text-lingua-muted">
-                Continue your {language?.name} journey today
-              </Text>
-            </View>
-
-            {/* Hero Course Card */}
-            <View
-              style={styles.heroCard}
-              className="mt-6 flex-row items-center justify-between overflow-hidden rounded-2xl bg-lingua-purple p-5"
-            >
-              <View className="flex-1 pr-3">
-                <Text className="typo-caption font-poppins-semibold uppercase text-white/80">
-                  Active Course
-                </Text>
-                <Text className="typo-h2 mt-1 text-white">
-                  {language?.name}
-                </Text>
-                <Text className="typo-body-sm mt-0.5 text-white/85">
-                  {language?.nativeName} · Beginner A1
-                </Text>
-
-                <View className="mt-4 self-start rounded-full bg-white px-4 py-1.5">
-                  <Text className="typo-body-sm font-poppins-semibold text-lingua-purple">
-                    {units.length > 0
-                      ? `${units.length} units · ${lessons.length} lessons`
-                      : "Course ready"}
-                  </Text>
-                </View>
-              </View>
-
-              <Image
-                source={images.mascotWelcomeCropped}
-                style={styles.heroMascot}
-                resizeMode="contain"
-              />
-            </View>
-
-            {/* Up Next / Curriculum Preview */}
-            <View
-              style={styles.previewCard}
-              className="card--surface mt-5 gap-2"
-            >
-              <View className="flex-row items-center justify-between">
-                <Text className="ds-section__group-label">
-                  {firstUnit ? `Unit ${firstUnit.order}` : "Getting Started"}
-                </Text>
-                <View className="badge--success">
-                  <Text className="typo-caption font-poppins-semibold text-success">
-                    Ready
-                  </Text>
-                </View>
-              </View>
-
-              <Text className="typo-h3">
-                {firstUnit ? firstUnit.title : `${language?.name} Foundations`}
-              </Text>
-
-              <Text className="typo-body-md text-lingua-muted">
-                {firstUnit
-                  ? firstUnit.description
-                  : `Interactive ${language?.name} lessons and AI conversation practice will appear here.`}
-              </Text>
-            </View>
-
-            {/* Actions */}
-            <View className="mt-auto gap-3 pt-6">
-              <Link href="/language-selection" asChild>
-                <AppButton
-                  title="Change language"
-                  variant="outline"
-                  size="md"
-                />
-              </Link>
-
-              <AppButton
-                title="Clear AsyncStorage (Test)"
-                variant="ghost"
-                size="sm"
-                onPress={() => void handleResetLanguage()}
-              />
-            </View>
+    <View className="flex-1 bg-background" style={{ paddingBottom: tabBarHeight }}>
+      <View className="home">
+        {/* Top bar: flag + greeting, streak + bell */}
+        <View className="home-header">
+          <View className="flex-row items-center">
+            <Image
+              source={flagImages[selectedLanguage]}
+              style={styles.flag}
+              accessibilityLabel={language.name}
+            />
+            <Text className="home-header__greeting" numberOfLines={1}>
+              {greeting}, {firstName}! 👋
+            </Text>
           </View>
-        </ScrollView>
+
+          <View className="flex-row items-center gap-5">
+            <View className="home-header__streak">
+              <AppIcon
+                ios="flame.fill"
+                material="local_fire_department"
+                size={28}
+                color={colors.semantic.streak}
+              />
+              <Text className="home-header__streak-count">{streakDays}</Text>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+              style={({ pressed }) => (pressed ? styles.pressed : undefined)}
+            >
+              <AppIcon
+                ios="bell.fill"
+                material="notifications"
+                size={26}
+                color={colors.neutrals.textPrimary}
+              />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Daily goal */}
+        <DailyGoalCard xpToday={xpToday} dailyGoalXp={DAILY_GOAL_XP} />
+
+        {/* Continue learning — the lesson player lives in the Learn tab for now */}
+        <ContinueCard
+          course={course}
+          languageName={language.name}
+          onPress={() => router.push("/learn")}
+        />
+
+        {/* Today's plan */}
+        <View className="home-section">
+          <Text className="home-section__title">{TODAYS_PLAN_TITLE}</Text>
+          <Pressable
+            onPress={() => router.push("/learn")}
+            accessibilityRole="button"
+            accessibilityLabel="View all plan items"
+            style={({ pressed }) => (pressed ? styles.pressed : undefined)}
+          >
+            <Text className="home-section__action">View all</Text>
+          </Pressable>
+        </View>
+
+        <PlanList
+          items={plan.items}
+          onComplete={(item) =>
+            completePlanItem({
+              id: item.id,
+              xpReward: item.xpReward,
+              lessonId: item.kind === "lesson" ? item.id : undefined,
+            })
+          }
+        />
+
+        {/* Next up: AI video call */}
+        <NextUpCard onPress={() => router.push("/ai-teacher")} />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.neutrals.background,
+  flag: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  languagePill: {
-    boxShadow: shadows.card,
-  },
-  pillFlag: {
-    width: 24,
-    height: 24,
-  },
-  pillChevron: {
-    width: 7,
-    height: 7,
-    marginTop: -2,
-    borderRightWidth: 1.8,
-    borderBottomWidth: 1.8,
-    borderColor: colors.neutrals.textSecondary,
-    transform: [{ rotate: "45deg" }],
-  },
-  heroCard: {
-    borderRadius: radius.xl,
-    borderCurve: "continuous",
-    boxShadow: shadows.primary,
-  },
-  heroMascot: {
-    width: 112,
-    height: 130,
-  },
-  previewCard: {
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
+  pressed: {
+    opacity: 0.6,
   },
 });

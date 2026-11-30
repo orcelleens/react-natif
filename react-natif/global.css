@@ -19,6 +19,17 @@
   --color-lingua-bubble-purple: #F1EBFF;
   --color-lingua-bubble-peach: #FFF1E6;
 
+  /* Home screen (05-home-and-tab-navigation.png) */
+  --color-lingua-peach: #FDF7EF;
+  --color-lingua-peach-track: #F5E3D3;
+  --color-lingua-orange: #EF8E36;
+  --color-lingua-coral: #ED5A54;
+  --color-lingua-sage: #F4F9EC;
+  --color-lingua-grass: #76C03B;
+  --color-lingua-indigo: #5741EB;
+  --color-lingua-lavender: #8C74F1;
+  --color-lingua-ring: #E1E1E6;
+
   --color-primary: #6C4EF5;
   --color-primary-deep: #5B3BF6;
   --color-primary-blue: #4D8BFF;
@@ -333,4 +344,175 @@
 
 @utility divider-line {
   @apply flex-1 border-b border-border;
+}
+
+/* ==========================================================================
+   Home Screen (BEM) — 05-home-and-tab-navigation.png
+   The whole screen is one non-scrolling column: header on top, cards below,
+   spacing distributed evenly so it fits from small phones to large ones.
+   ========================================================================== */
+
+/* Page column. `justify-between` turns the cards' `mt-*` into minimum gaps. */
+@utility home {
+  @apply flex-1 justify-between px-[30px] pt-3 pb-3;
+}
+
+/* Top bar: flag + greeting on the left, streak and bell on the right */
+@utility home-header {
+  @apply flex-row items-center justify-between;
+}
+
+@utility home-header__flag {
+  @apply h-10 w-10 rounded-full;
+}
+
+@utility home-header__greeting {
+  @apply ml-3.5 font-poppins-semibold text-[20px] leading-[30px] text-lingua-text;
+}
+
+@utility home-header__streak {
+  @apply flex-row items-center gap-1.5;
+}
+
+@utility home-header__streak-count {
+  @apply font-poppins-semibold text-[18px] leading-7 text-lingua-text;
+}
+
+/* Rounded white card surfaces shared by the Home sections */
+@utility home-card {
+  @apply rounded-[20px] overflow-hidden;
+}
+
+/* Daily goal — warm peach card with the progress bar and treasure */
+@utility goal-card {
+  @apply mt-5 shrink flex-row items-center justify-between bg-lingua-peach rounded-[20px] pl-5 pr-3 py-3;
+}
+
+@utility goal-card__title {
+  @apply font-poppins-medium text-[16px] leading-6 text-lingua-text;
+}
+
+@utility goal-card__value {
+  @apply mt-1 flex-row items-baseline;
+}
+
+@utility goal-card__current {
+  @apply font-poppins-bold text-[28px] leading-9 text-lingua-text;
+}
+
+@utility goal-card__target {
+  @apply ml-1 font-poppins text-[16px] leading-6 text-lingua-muted;
+}
+
+@utility goal-card__track {
+  @apply mt-3 h-2 w-[240px] rounded-full bg-lingua-peach-track overflow-hidden;
+}
+
+@utility goal-card__fill {
+  @apply h-full rounded-full bg-lingua-orange;
+}
+
+@utility goal-card__image {
+  @apply h-[72px] w-[72px];
+}
+
+/* Continue learning — purple gradient card with the palace illustration */
+@utility continue-card {
+  @apply mt-5 shrink flex-row items-center justify-between rounded-[20px] pl-6 pr-0 pt-3.5 pb-3.5 overflow-hidden;
+}
+
+@utility continue-card__eyebrow {
+  @apply font-poppins-medium text-[16px] leading-6 text-white/90;
+}
+
+@utility continue-card__title {
+  @apply mt-0.5 font-poppins-semibold text-[26px] leading-8 text-white;
+}
+
+@utility continue-card__meta {
+  @apply mt-0.5 font-poppins text-[16px] leading-6 text-white/85;
+}
+
+@utility continue-card__button {
+  @apply mt-4 h-10 self-start items-center justify-center rounded-full bg-white px-5;
+}
+
+@utility continue-card__button-text {
+  @apply font-poppins-semibold text-[16px] leading-6 text-lingua-purple;
+}
+
+@utility continue-card__image {
+  @apply h-[150px] w-[150px];
+}
+
+/* Section heading row: "Today's plan" + "View all" */
+@utility home-section {
+  @apply mt-5 flex-row items-center justify-between;
+}
+
+@utility home-section__title {
+  @apply font-poppins-semibold text-[18px] leading-7 text-lingua-text;
+}
+
+@utility home-section__action {
+  @apply font-poppins-medium text-[16px] leading-6 text-lingua-purple;
+}
+
+/* One row of today's plan: coloured icon square, text, status on the right */
+@utility plan-item {
+  @apply mt-1 flex-row items-center rounded-[20px] py-1;
+}
+
+@utility plan-item__icon {
+  @apply h-11 w-11 items-center justify-center rounded-[14px];
+}
+
+@utility plan-item__body {
+  @apply ml-5 flex-1 justify-center;
+}
+
+@utility plan-item__title {
+  @apply font-poppins-semibold text-[16px] leading-6 text-lingua-text;
+}
+
+@utility plan-item__subtitle {
+  @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+/* Status: filled purple circle with a check when done, thin ring otherwise */
+@utility plan-item__check {
+  @apply h-6 w-6 items-center justify-center rounded-full bg-lingua-purple;
+}
+
+@utility plan-item__ring {
+  @apply h-6 w-6 rounded-full border-2 border-lingua-ring;
+}
+
+/* Next up — sage card with the AI teacher portrait and a green call button */
+@utility next-up-card {
+  @apply mt-5 shrink flex-row items-center rounded-[20px] bg-lingua-sage pl-6 pr-4 py-1.5;
+}
+
+@utility next-up-card__body {
+  @apply flex-1;
+}
+
+@utility next-up-card__eyebrow {
+  @apply font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+@utility next-up-card__title {
+  @apply mt-0.5 font-poppins-semibold text-[18px] leading-6 text-lingua-text;
+}
+
+@utility next-up-card__subtitle {
+  @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+@utility next-up-card__avatar {
+  @apply h-[72px] w-[72px] rounded-full;
+}
+
+@utility next-up-card__call {
+  @apply ml-3 h-10 w-10 items-center justify-center rounded-full bg-lingua-grass;
 }

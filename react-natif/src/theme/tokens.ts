@@ -13,6 +13,19 @@ export const colors = {
     DEFAULT: "#6C4EF5",
   },
 
+  // Home screen palette (05-home-and-tab-navigation.png)
+  home: {
+    indigo: "#5741EB",
+    lavender: "#8C74F1",
+    peach: "#FDF7EF",
+    peachTrack: "#F5E3D3",
+    orange: "#EF8E36",
+    coral: "#ED5A54",
+    sage: "#F4F9EC",
+    grass: "#76C03B",
+    ring: "#E1E1E6",
+  },
+
   // Semantic Colors
   semantic: {
     success: "#21C16B",
