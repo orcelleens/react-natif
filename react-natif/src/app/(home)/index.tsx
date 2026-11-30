@@ -166,7 +166,7 @@ export default function Home() {
               </Link>
 
               <AppButton
-                title="Reset language selection (Test)"
+                title="Clear AsyncStorage (Test)"
                 variant="ghost"
                 size="sm"
                 onPress={() => void handleResetLanguage()}

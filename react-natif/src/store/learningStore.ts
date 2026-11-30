@@ -40,7 +40,11 @@ export const useLearningStore = create<LearningState>()(
         languageOwnerId: state.languageOwnerId,
       }),
       onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+        if (state) {
+          state.setHasHydrated(true);
+        } else {
+          useLearningStore.setState({ hasHydrated: true });
+        }
       },
     }
   )
