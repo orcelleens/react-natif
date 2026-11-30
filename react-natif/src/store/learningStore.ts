@@ -1,10 +1,36 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
 
 import type { LanguageCode } from "@/types/learning";
 
 const LEARNING_STORAGE_KEY = "learning-storage";
+
+const ssrSafeAsyncStorage: StateStorage = {
+  getItem: async (name: string) => {
+    if (Platform.OS === "web" && typeof window === "undefined") {
+      return null;
+    }
+    return AsyncStorage.getItem(name);
+  },
+  setItem: async (name: string, value: string) => {
+    if (Platform.OS === "web" && typeof window === "undefined") {
+      return;
+    }
+    await AsyncStorage.setItem(name, value);
+  },
+  removeItem: async (name: string) => {
+    if (Platform.OS === "web" && typeof window === "undefined") {
+      return;
+    }
+    await AsyncStorage.removeItem(name);
+  },
+};
 
 interface LearningState {
   selectedLanguage: LanguageCode | null;
@@ -28,13 +54,15 @@ export const useLearningStore = create<LearningState>()(
         }),
       clearSelectedLanguage: async () => {
         set({ selectedLanguage: null, languageOwnerId: null });
-        await AsyncStorage.removeItem(LEARNING_STORAGE_KEY);
+        if (Platform.OS !== "web" || typeof window !== "undefined") {
+          await AsyncStorage.removeItem(LEARNING_STORAGE_KEY);
+        }
       },
       setHasHydrated: (hydrated: boolean) => set({ hasHydrated: hydrated }),
     }),
     {
       name: LEARNING_STORAGE_KEY,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => ssrSafeAsyncStorage),
       partialize: (state) => ({
         selectedLanguage: state.selectedLanguage,
         languageOwnerId: state.languageOwnerId,
