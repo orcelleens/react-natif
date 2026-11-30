@@ -11,15 +11,18 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { type Href, router } from "expo-router";
+import { useSignUp } from "@clerk/expo";
 
 import VerificationModal from "@/components/VerificationModal";
 import { images } from "@/constants/images";
 import { useAuthStore } from "@/store/authStore";
 
 export default function SignUp() {
+  const { signUp, errors, fetchStatus } = useSignUp();
   const [email, setEmail] = useState("");
   const [showVerification, setShowVerification] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const setStoredEmail = useAuthStore((state) => state.setEmail);
   const setIsVerified = useAuthStore((state) => state.setIsVerified);
 
@@ -31,15 +34,74 @@ export default function SignUp() {
     }
   };
 
-  const handleSignUp = () => {
-    setStoredEmail(email.trim());
+  const handleSignUp = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMessage("Please enter your email address.");
+      return;
+    }
+
+    setErrorMessage("");
+    setStoredEmail(trimmedEmail);
+
+    const { error } = await signUp.create({ emailAddress: trimmedEmail });
+    if (error) {
+      setErrorMessage(
+        errors.fields.emailAddress?.message ||
+          error.message ||
+          "Failed to start sign up"
+      );
+      return;
+    }
+
+    const { error: sendError } = await signUp.verifications.sendEmailCode();
+    if (sendError) {
+      setErrorMessage(
+        sendError.message || "Failed to send verification code"
+      );
+      return;
+    }
+
     setShowVerification(true);
   };
 
-  const handleVerify = (_code: string) => {
-    setIsVerified(true);
-    setShowVerification(false);
-    router.replace("/");
+  const handleVerifyCode = async (code: string) => {
+    setErrorMessage("");
+    const { error } = await signUp.verifications.verifyEmailCode({ code });
+    if (error) {
+      setErrorMessage(
+        errors.fields.code?.message ||
+          error.message ||
+          "Invalid verification code"
+      );
+      return;
+    }
+
+    if (signUp.status === "complete") {
+      setIsVerified(true);
+      setShowVerification(false);
+      await signUp.finalize({
+        navigate: ({ session, decorateUrl }) => {
+          if (session?.currentTask) {
+            return;
+          }
+          const url = decorateUrl("/");
+          if (url.startsWith("http") && typeof window !== "undefined") {
+            window.location.href = url;
+          } else {
+            router.replace(url as Href);
+          }
+        },
+      });
+    }
+  };
+
+  const handleResendCode = async () => {
+    setErrorMessage("");
+    const { error } = await signUp.verifications.sendEmailCode();
+    if (error) {
+      setErrorMessage(error.message || "Failed to resend code");
+    }
   };
 
   return (
@@ -99,19 +161,30 @@ export default function SignUp() {
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect={false}
+                editable={!showVerification}
                 style={styles.textInput}
               />
             </View>
+
+            {errorMessage && !showVerification ? (
+              <Text className="mt-2 typo-body-sm text-lingua-error">
+                {errorMessage}
+              </Text>
+            ) : null}
+
+            {/* Captcha mount point for Expo web */}
+            <View nativeID="clerk-captcha" style={styles.captchaContainer} />
 
             {/* Sign Up Button */}
             <TouchableOpacity
               onPress={handleSignUp}
               activeOpacity={0.85}
+              disabled={fetchStatus === "fetching"}
               style={styles.primaryButtonShadow}
               className="mt-5 h-[54px] w-full items-center justify-center rounded-2xl bg-lingua-purple"
             >
               <Text className="font-poppins-semibold text-[16px] text-white">
-                Sign Up
+                {fetchStatus === "fetching" ? "Sending..." : "Sign Up"}
               </Text>
             </TouchableOpacity>
 
@@ -196,8 +269,14 @@ export default function SignUp() {
       <VerificationModal
         visible={showVerification}
         email={email.trim()}
-        onClose={() => setShowVerification(false)}
-        onVerify={handleVerify}
+        errorMessage={errorMessage}
+        onClose={() => {
+          setShowVerification(false);
+          setErrorMessage("");
+          signUp.reset();
+        }}
+        onVerify={handleVerifyCode}
+        onResend={handleResendCode}
       />
     </>
   );
@@ -258,6 +337,10 @@ const styles = StyleSheet.create({
     color: "#0D132B",
     paddingVertical: 2,
     marginTop: 2,
+  },
+  captchaContainer: {
+    height: 0,
+    width: "100%",
   },
   primaryButtonShadow: Platform.select({
     ios: {
