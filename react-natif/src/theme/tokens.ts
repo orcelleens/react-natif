@@ -26,9 +26,12 @@ export const colors = {
   neutrals: {
     textPrimary: "#0D132B",
     textSecondary: "#6B7280",
+    placeholder: "#9CA3AF",
     border: "#E5E7EB",
     surface: "#F6F7FB",
+    surfaceElevated: "#FAFBFE",
     background: "#FFFFFF",
+    overlay: "rgba(13, 19, 43, 0.5)",
   },
 
   // Flat aliases matching Tailwind / global.css color tokens
@@ -153,6 +156,22 @@ export const borderRadius = {
   xl: 20,
   "2xl": 24,
   full: 9999,
+} as const;
+
+export const radius = borderRadius;
+
+export const shadows = {
+  card: "0 2px 8px rgba(13, 19, 43, 0.04)",
+  selectedCard: "0 4px 14px rgba(108, 78, 245, 0.14)",
+  raised: "0 4px 12px rgba(13, 19, 43, 0.08)",
+  primary: "0 6px 16px rgba(108, 78, 245, 0.28)",
+  overlay: "0 12px 32px rgba(13, 19, 43, 0.18)",
+} as const;
+
+export const motion = {
+  fast: 150,
+  base: 250,
+  slow: 400,
 } as const;
 
 export type TypographyKey = keyof typeof typography;

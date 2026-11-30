@@ -292,3 +292,12 @@
 @utility onboarding-bubble {
   @apply absolute items-center justify-center rounded-[16px] px-5 py-3;
 }
+
+/* Mobile-first shell that fills phones and stays framed on wide web screens */
+@utility app-shell {
+  @apply flex-1 w-full max-w-[460px] self-center;
+}
+
+@utility divider-line {
+  @apply flex-1 border-b border-border;
+}
