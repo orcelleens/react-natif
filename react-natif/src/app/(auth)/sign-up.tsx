@@ -1,19 +1,43 @@
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { useState } from "react";
-import { images } from "@/constants/images";
+
 import VerificationModal from "@/components/VerificationModal";
+import { images } from "@/constants/images";
+import { useAuthStore } from "@/store/authStore";
 
 export default function SignUp() {
+  const [email, setEmail] = useState("");
   const [showVerification, setShowVerification] = useState(false);
+  const setStoredEmail = useAuthStore((state) => state.setEmail);
+  const setIsVerified = useAuthStore((state) => state.setIsVerified);
 
-  const handleContinue = () => {
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/onboarding");
+    }
+  };
+
+  const handleSignUp = () => {
+    setStoredEmail(email.trim());
     setShowVerification(true);
   };
 
-  const handleVerify = (code: string) => {
-    console.log("Verification code:", code);
+  const handleVerify = (_code: string) => {
+    setIsVerified(true);
     setShowVerification(false);
     router.replace("/");
   };
@@ -24,11 +48,33 @@ export default function SignUp() {
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.container}
-          keyboardVerticalOffset={0}
         >
-          <View className="flex-1 px-6 pt-8 pb-6">
-            {/* Mascot */}
-            <View className="items-center mb-8">
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Back Button */}
+            <TouchableOpacity
+              onPress={handleBack}
+              activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              className="h-10 w-10 items-start justify-center"
+              accessibilityLabel="Go back"
+            >
+              <View style={styles.backChevron} />
+            </TouchableOpacity>
+
+            {/* Headline & Subtitle */}
+            <Text className="mt-4 font-poppins-bold text-[26px] leading-[34px] text-lingua-text">
+              Create your account
+            </Text>
+            <Text className="mt-1.5 font-poppins text-[15px] leading-[22px] text-lingua-muted">
+              Start your language journey today ✨
+            </Text>
+
+            {/* Mascot peeking over Email Card */}
+            <View style={styles.mascotWrapper} className="items-center">
               <Image
                 source={images.mascotAuth}
                 style={styles.mascotImage}
@@ -36,71 +82,120 @@ export default function SignUp() {
               />
             </View>
 
-            {/* Headline */}
-            <Text className="typo-h2 text-center">
-              Create your{" "}
-              <Text className="text-lingua-purple">account</Text>
-            </Text>
-
-            {/* Subtitle */}
-            <Text className="mt-3 typo-body-md text-center text-lingua-muted">
-              Enter your email to get started
-            </Text>
-
-            {/* Email Input */}
-            <View className="mt-8 w-full">
-              <Text className="typo-body-sm mb-2 text-lingua-text">Email</Text>
+            {/* Email Input Card */}
+            <View
+              style={styles.inputCard}
+              className="w-full rounded-2xl border border-border bg-background px-4 pt-2.5 pb-3"
+            >
+              <Text className="font-poppins text-[12px] leading-[16px] text-lingua-muted">
+                Email
+              </Text>
               <TextInput
-                className="input-field"
+                value={email}
+                onChangeText={setEmail}
                 placeholder="you@example.com"
+                placeholderTextColor="#9CA3AF"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
+                autoCorrect={false}
                 style={styles.textInput}
               />
             </View>
 
-            {/* Continue with Email Button */}
-            <TouchableOpacity className="btn--primary mt-8" activeOpacity={0.85} onPress={handleContinue}>
-              <Text className="btn__text">Continue with email</Text>
+            {/* Sign Up Button */}
+            <TouchableOpacity
+              onPress={handleSignUp}
+              activeOpacity={0.85}
+              style={styles.primaryButtonShadow}
+              className="mt-5 h-[54px] w-full items-center justify-center rounded-2xl bg-lingua-purple"
+            >
+              <Text className="font-poppins-semibold text-[16px] text-white">
+                Sign Up
+              </Text>
             </TouchableOpacity>
 
             {/* Divider */}
-            <View className="mt-8 flex-row items-center gap-4">
-              <View className="flex-1 h-px bg-border" />
-              <Text className="typo-caption text-lingua-muted">or continue with</Text>
-              <View className="flex-1 h-px bg-border" />
+            <View className="mt-7 flex-row items-center gap-4">
+              <View className="h-[1px] flex-1 bg-border" />
+              <Text className="font-poppins text-[13px] text-lingua-muted">
+                or continue with
+              </Text>
+              <View className="h-[1px] flex-1 bg-border" />
             </View>
 
             {/* Social Auth Buttons */}
-            <View className="mt-6 gap-3">
-              <TouchableOpacity className="btn--outline" activeOpacity={0.85}>
-                <View className="flex-row items-center justify-center gap-3">
-                  <View className="w-5 h-5 bg-lingua-error rounded-full" />
-                  <Text className="btn__text--dark">Google</Text>
+            <View className="mt-5 gap-3">
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.socialButtonShadow}
+                className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
+              >
+                <View className="w-[224px] flex-row items-center gap-3.5">
+                  <Image
+                    source={images.iconGoogle}
+                    style={styles.socialIcon}
+                    resizeMode="contain"
+                  />
+                  <Text className="font-poppins-medium text-[15px] text-lingua-text">
+                    Continue with Google
+                  </Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity className="btn--outline" activeOpacity={0.85}>
-                <View className="flex-row items-center justify-center gap-3">
-                  <View className="w-5 h-5 bg-lingua-text rounded-full" />
-                  <Text className="btn__text--dark">Apple</Text>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.socialButtonShadow}
+                className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
+              >
+                <View className="w-[224px] flex-row items-center gap-3.5">
+                  <Image
+                    source={images.iconFacebook}
+                    style={styles.socialIcon}
+                    resizeMode="contain"
+                  />
+                  <Text className="font-poppins-medium text-[15px] text-lingua-text">
+                    Continue with Facebook
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.socialButtonShadow}
+                className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
+              >
+                <View className="w-[224px] flex-row items-center gap-3.5">
+                  <Image
+                    source={images.iconApple}
+                    style={styles.socialIcon}
+                    resizeMode="contain"
+                  />
+                  <Text className="font-poppins-medium text-[15px] text-lingua-text">
+                    Continue with Apple
+                  </Text>
                 </View>
               </TouchableOpacity>
             </View>
 
-            {/* Sign In Link */}
-            <View className="mt-8 flex-row items-center justify-center gap-1">
-              <Text className="typo-body-md text-lingua-muted">Already have an account?</Text>
+            {/* Log in Footer */}
+            <View className="mt-auto flex-row items-center justify-center gap-1.5 pt-7 pb-2">
+              <Text className="typo-body-md text-lingua-muted">
+                Already have an account?
+              </Text>
               <TouchableOpacity onPress={() => router.push("/sign-in")}>
-                <Text className="typo-body-md text-lingua-purple font-poppins-semibold">Sign In</Text>
+                <Text className="font-poppins-semibold text-[14px] text-lingua-purple">
+                  Log in
+                </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
 
       <VerificationModal
         visible={showVerification}
+        email={email.trim()}
         onClose={() => setShowVerification(false)}
         onVerify={handleVerify}
       />
@@ -116,13 +211,84 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 20,
+  },
+  backChevron: {
+    width: 11,
+    height: 11,
+    marginLeft: 4,
+    borderLeftWidth: 2.2,
+    borderBottomWidth: 2.2,
+    borderColor: "#0D132B",
+    transform: [{ rotate: "45deg" }],
+  },
+  mascotWrapper: {
+    marginTop: -12,
+    marginBottom: -31,
+    zIndex: 0,
+  },
   mascotImage: {
-    width: 200,
-    height: 200,
+    width: 184,
+    height: 184,
+  },
+  inputCard: {
+    zIndex: 1,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#0D132B",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.04,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 1,
+      },
+      default: {
+        boxShadow: "0px 2px 8px rgba(13, 19, 43, 0.04)",
+      },
+    }),
   },
   textInput: {
     fontFamily: "Poppins-Regular",
     fontSize: 16,
     color: "#0D132B",
+    paddingVertical: 2,
+    marginTop: 2,
+  },
+  primaryButtonShadow: Platform.select({
+    ios: {
+      shadowColor: "#6C4EF5",
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.28,
+      shadowRadius: 12,
+    },
+    android: {
+      elevation: 4,
+    },
+    default: {
+      boxShadow: "0px 6px 16px rgba(108, 78, 245, 0.28)",
+    },
+  }),
+  socialButtonShadow: Platform.select({
+    ios: {
+      shadowColor: "#0D132B",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.03,
+      shadowRadius: 6,
+    },
+    android: {
+      elevation: 1,
+    },
+    default: {
+      boxShadow: "0px 2px 6px rgba(13, 19, 43, 0.03)",
+    },
+  }),
+  socialIcon: {
+    width: 22,
+    height: 22,
   },
 });
