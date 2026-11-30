@@ -42,7 +42,8 @@ export default function Home() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View className="app-shell px-6 pt-4 pb-8">
+          {/* pb-28 keeps the content clear of the floating tab bar */}
+          <View className="app-shell px-6 pt-4 pb-28">
             {/* Top Bar */}
             <View className="flex-row items-center justify-between">
               <Link href="/language-selection" asChild>

@@ -12,6 +12,8 @@
   /* Onboarding colors */
   --color-lingua-text: #0D132B;
   --color-lingua-muted: #6B7280;
+  /* Inactive bottom tab icons and labels (05-home-and-tab-navigation.png) */
+  --color-lingua-slate: #666B88;
   --color-lingua-error: #FF4D4F;
   --color-lingua-bubble-blue: #EAF2FF;
   --color-lingua-bubble-purple: #F1EBFF;
@@ -296,6 +298,37 @@
 /* Mobile-first shell that fills phones and stays framed on wide web screens */
 @utility app-shell {
   @apply flex-1 w-full max-w-[460px] self-center;
+}
+
+/* ==========================================================================
+   Bottom Tab Bar (BEM)
+   Floating white bar pinned to the bottom of the screen. The active indicator
+   circle is an absolutely positioned Animated.View, so it is styled in TabBar.tsx.
+   ========================================================================== */
+
+/* Full-width, transparent container pinned to the bottom edge */
+@utility tab-bar {
+  @apply absolute left-0 right-0 bottom-0;
+}
+
+/* Rounded white surface that floats above the screen content */
+@utility tab-bar__surface {
+  @apply mx-3 flex-row rounded-[20px] bg-background px-2 pt-1.5 pb-2.5;
+}
+
+/* One tappable tab, icon slot on top and label below */
+@utility tab-bar__item {
+  @apply flex-1 items-center;
+}
+
+/* Fixed square slot for the icon; same size as the active indicator circle */
+@utility tab-bar__icon {
+  @apply h-11 w-11 items-center justify-center;
+}
+
+/* Inactive tab label | 12px | Medium (500) */
+@utility tab-bar__label {
+  @apply mt-0.5 font-poppins-medium text-[12px] leading-4 text-lingua-slate;
 }
 
 @utility divider-line {
