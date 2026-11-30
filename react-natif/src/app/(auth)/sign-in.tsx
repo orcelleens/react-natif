@@ -11,15 +11,18 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { type Href, router } from "expo-router";
+import { useSignIn } from "@clerk/expo";
 
 import VerificationModal from "@/components/VerificationModal";
 import { images } from "@/constants/images";
 import { useAuthStore } from "@/store/authStore";
 
 export default function SignIn() {
+  const { signIn, errors, fetchStatus } = useSignIn();
   const [email, setEmail] = useState("");
   const [showVerification, setShowVerification] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const setStoredEmail = useAuthStore((state) => state.setEmail);
   const setIsVerified = useAuthStore((state) => state.setIsVerified);
 
@@ -31,15 +34,66 @@ export default function SignIn() {
     }
   };
 
-  const handleSignIn = () => {
-    setStoredEmail(email.trim());
+  const handleSignIn = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMessage("Please enter your email address.");
+      return;
+    }
+
+    setErrorMessage("");
+    setStoredEmail(trimmedEmail);
+
+    const { error } = await signIn.emailCode.sendCode({ emailAddress: trimmedEmail });
+    if (error) {
+      setErrorMessage(
+        errors.fields.identifier?.message ||
+          error.message ||
+          "Failed to start sign in"
+      );
+      return;
+    }
+
     setShowVerification(true);
   };
 
-  const handleVerify = (_code: string) => {
-    setIsVerified(true);
-    setShowVerification(false);
-    router.replace("/");
+  const handleVerifyCode = async (code: string) => {
+    setErrorMessage("");
+    const { error } = await signIn.emailCode.verifyCode({ code });
+    if (error) {
+      setErrorMessage(
+        errors.fields.code?.message ||
+          error.message ||
+          "Invalid verification code"
+      );
+      return;
+    }
+
+    if (signIn.status === "complete") {
+      setIsVerified(true);
+      setShowVerification(false);
+      await signIn.finalize({
+        navigate: ({ session, decorateUrl }) => {
+          if (session?.currentTask) {
+            return;
+          }
+          const url = decorateUrl("/");
+          if (url.startsWith("http") && typeof window !== "undefined") {
+            window.location.href = url;
+          } else {
+            router.replace(url as Href);
+          }
+        },
+      });
+    }
+  };
+
+  const handleResendCode = async () => {
+    setErrorMessage("");
+    const { error } = await signIn.emailCode.sendCode();
+    if (error) {
+      setErrorMessage(error.message || "Failed to resend code");
+    }
   };
 
   return (
@@ -99,19 +153,27 @@ export default function SignIn() {
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect={false}
+                editable={!showVerification}
                 style={styles.textInput}
               />
             </View>
+
+            {errorMessage && !showVerification ? (
+              <Text className="mt-2 typo-body-sm text-lingua-error">
+                {errorMessage}
+              </Text>
+            ) : null}
 
             {/* Sign In Button */}
             <TouchableOpacity
               onPress={handleSignIn}
               activeOpacity={0.85}
+              disabled={fetchStatus === "fetching"}
               style={styles.primaryButtonShadow}
               className="mt-5 h-[54px] w-full items-center justify-center rounded-2xl bg-lingua-purple"
             >
               <Text className="font-poppins-semibold text-[16px] text-white">
-                Sign In
+                {fetchStatus === "fetching" ? "Sending..." : "Sign In"}
               </Text>
             </TouchableOpacity>
 
@@ -196,8 +258,14 @@ export default function SignIn() {
       <VerificationModal
         visible={showVerification}
         email={email.trim()}
-        onClose={() => setShowVerification(false)}
-        onVerify={handleVerify}
+        errorMessage={errorMessage}
+        onClose={() => {
+          setShowVerification(false);
+          setErrorMessage("");
+          signIn.reset();
+        }}
+        onVerify={handleVerifyCode}
+        onResend={handleResendCode}
       />
     </>
   );
