@@ -1,0 +1,128 @@
+import { Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+import { useState } from "react";
+import { images } from "@/constants/images";
+import VerificationModal from "@/components/VerificationModal";
+
+export default function SignIn() {
+  const [showVerification, setShowVerification] = useState(false);
+
+  const handleContinue = () => {
+    setShowVerification(true);
+  };
+
+  const handleVerify = (code: string) => {
+    console.log("Verification code:", code);
+    setShowVerification(false);
+    router.replace("/");
+  };
+
+  return (
+    <>
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.container}
+          keyboardVerticalOffset={0}
+        >
+          <View className="flex-1 px-6 pt-8 pb-6">
+            {/* Mascot */}
+            <View className="items-center mb-8">
+              <Image
+                source={images.mascotAuth}
+                style={styles.mascotImage}
+                resizeMode="contain"
+              />
+            </View>
+
+            {/* Headline */}
+            <Text className="typo-h2 text-center">
+              Welcome{" "}
+              <Text className="text-lingua-purple">back</Text>
+            </Text>
+
+            {/* Subtitle */}
+            <Text className="mt-3 typo-body-md text-center text-lingua-muted">
+              Sign in to continue learning
+            </Text>
+
+            {/* Email Input */}
+            <View className="mt-8 w-full">
+              <Text className="typo-body-sm mb-2 text-lingua-text">Email</Text>
+              <TextInput
+                className="input-field"
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                style={styles.textInput}
+              />
+            </View>
+
+            {/* Continue with Email Button */}
+            <TouchableOpacity className="btn--primary mt-8" activeOpacity={0.85} onPress={handleContinue}>
+              <Text className="btn__text">Continue with email</Text>
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View className="mt-8 flex-row items-center gap-4">
+              <View className="flex-1 h-px bg-border" />
+              <Text className="typo-caption text-lingua-muted">or continue with</Text>
+              <View className="flex-1 h-px bg-border" />
+            </View>
+
+            {/* Social Auth Buttons */}
+            <View className="mt-6 gap-3">
+              <TouchableOpacity className="btn--outline" activeOpacity={0.85}>
+                <View className="flex-row items-center justify-center gap-3">
+                  <View className="w-5 h-5 bg-lingua-error rounded-full" />
+                  <Text className="btn__text--dark">Google</Text>
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity className="btn--outline" activeOpacity={0.85}>
+                <View className="flex-row items-center justify-center gap-3">
+                  <View className="w-5 h-5 bg-lingua-text rounded-full" />
+                  <Text className="btn__text--dark">Apple</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            {/* Sign Up Link */}
+            <View className="mt-8 flex-row items-center justify-center gap-1">
+              <Text className="typo-body-md text-lingua-muted">Don&apos;t have an account?</Text>
+              <TouchableOpacity onPress={() => router.push("/sign-up")}>
+                <Text className="typo-body-md text-lingua-purple font-poppins-semibold">Sign Up</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+
+      <VerificationModal
+        visible={showVerification}
+        onClose={() => setShowVerification(false)}
+        onVerify={handleVerify}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  container: {
+    flex: 1,
+  },
+  mascotImage: {
+    width: 200,
+    height: 200,
+  },
+  textInput: {
+    fontFamily: "Poppins-Regular",
+    fontSize: 16,
+    color: "#0D132B",
+  },
+});

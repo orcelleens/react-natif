@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import { images } from "@/constants/images";
 
 export default function Onboarding() {
@@ -62,7 +63,7 @@ export default function Onboarding() {
         </View>
 
         {/* Get Started */}
-        <TouchableOpacity className="onboarding-button h-14" activeOpacity={0.85}>
+        <TouchableOpacity className="onboarding-button h-14" activeOpacity={0.85} onPress={() => router.push("/sign-up")}>
           <Text className="font-poppins-semibold text-[18px] text-white">
             Get Started
           </Text>
