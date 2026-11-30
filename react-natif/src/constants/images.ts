@@ -9,6 +9,9 @@ import androidIconMonochrome from "@/assets/images/android-icon-monochrome.png";
 import earth from "@/assets/images/earth.png";
 import favicon from "@/assets/images/favicon.png";
 import icon from "@/assets/images/icon.png";
+import iconApple from "@/assets/images/icon-apple.png";
+import iconFacebook from "@/assets/images/icon-facebook.png";
+import iconGoogle from "@/assets/images/icon-google.png";
 import mascotAuth from "@/assets/images/mascot-auth.png";
 import mascotLogo from "@/assets/images/moscot-logo.png";
 import mascotWelcome from "@/assets/images/mascot-welcome.png";
@@ -30,6 +33,9 @@ export const images = {
   streakFire,
   treasure,
   icon,
+  iconGoogle,
+  iconFacebook,
+  iconApple,
   splashIcon,
   favicon,
   androidIconBackground,
