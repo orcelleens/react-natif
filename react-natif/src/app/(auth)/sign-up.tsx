@@ -12,19 +12,42 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { type Href, router } from "expo-router";
-import { useSignUp } from "@clerk/expo";
+import { useSSO, useSignUp } from "@clerk/expo";
 
 import VerificationModal from "@/components/VerificationModal";
 import { images } from "@/constants/images";
 import { useAuthStore } from "@/store/authStore";
 
+type OAuthStrategy = "oauth_google" | "oauth_facebook" | "oauth_apple";
+
 export default function SignUp() {
   const { signUp, errors, fetchStatus } = useSignUp();
+  const { startSSOFlow } = useSSO();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const setStoredEmail = useAuthStore((state) => state.setEmail);
   const setIsVerified = useAuthStore((state) => state.setIsVerified);
+
+  const navigateAfterAuth = ({
+    session,
+    decorateUrl,
+  }: {
+    session: { currentTask?: unknown } | null;
+    decorateUrl: (url: string) => string;
+  }) => {
+    if (session?.currentTask) {
+      return;
+    }
+    const url = decorateUrl("/");
+    if (url.startsWith("http") && typeof window !== "undefined") {
+      window.location.href = url;
+    } else {
+      router.replace(url as Href);
+    }
+  };
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -40,29 +63,45 @@ export default function SignUp() {
       setErrorMessage("Please enter your email address.");
       return;
     }
+    if (!password) {
+      setErrorMessage("Please enter a password.");
+      return;
+    }
 
     setErrorMessage("");
     setStoredEmail(trimmedEmail);
 
-    const { error } = await signUp.create({ emailAddress: trimmedEmail });
+    const { error } = await signUp.password({
+      emailAddress: trimmedEmail,
+      password,
+    });
     if (error) {
       setErrorMessage(
         errors.fields.emailAddress?.message ||
+          errors.fields.password?.message ||
           error.message ||
           "Failed to start sign up"
       );
       return;
     }
 
-    const { error: sendError } = await signUp.verifications.sendEmailCode();
-    if (sendError) {
-      setErrorMessage(
-        sendError.message || "Failed to send verification code"
-      );
+    if (signUp.status === "complete") {
+      setIsVerified(true);
+      await signUp.finalize({ navigate: navigateAfterAuth });
       return;
     }
 
-    setShowVerification(true);
+    if (
+      signUp.status === "missing_requirements" &&
+      signUp.unverifiedFields.includes("email_address")
+    ) {
+      const { error: sendError } = await signUp.verifications.sendEmailCode();
+      if (sendError) {
+        setErrorMessage(sendError.message || "Failed to send verification code");
+        return;
+      }
+      setShowVerification(true);
+    }
   };
 
   const handleVerifyCode = async (code: string) => {
@@ -80,19 +119,7 @@ export default function SignUp() {
     if (signUp.status === "complete") {
       setIsVerified(true);
       setShowVerification(false);
-      await signUp.finalize({
-        navigate: ({ session, decorateUrl }) => {
-          if (session?.currentTask) {
-            return;
-          }
-          const url = decorateUrl("/");
-          if (url.startsWith("http") && typeof window !== "undefined") {
-            window.location.href = url;
-          } else {
-            router.replace(url as Href);
-          }
-        },
-      });
+      await signUp.finalize({ navigate: navigateAfterAuth });
     }
   };
 
@@ -101,6 +128,22 @@ export default function SignUp() {
     const { error } = await signUp.verifications.sendEmailCode();
     if (error) {
       setErrorMessage(error.message || "Failed to resend code");
+    }
+  };
+
+  const handleSocialAuth = async (strategy: OAuthStrategy) => {
+    setErrorMessage("");
+    try {
+      const { createdSessionId, setActive } = await startSSOFlow({ strategy });
+      if (createdSessionId && setActive) {
+        await setActive({ session: createdSessionId });
+        setIsVerified(true);
+        router.replace("/");
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Social sign up failed"
+      );
     }
   };
 
@@ -128,7 +171,7 @@ export default function SignUp() {
             </TouchableOpacity>
 
             {/* Headline & Subtitle */}
-            <Text className="mt-4 font-poppins-bold text-[26px] leading-[34px] text-lingua-text">
+            <Text className="mt-3 font-poppins-bold text-[26px] leading-[34px] text-lingua-text">
               Create your account
             </Text>
             <Text className="mt-1.5 font-poppins text-[15px] leading-[22px] text-lingua-muted">
@@ -166,8 +209,45 @@ export default function SignUp() {
               />
             </View>
 
+            {/* Password Input Card */}
+            <View
+              style={styles.inputCard}
+              className="mt-3.5 w-full flex-row items-center rounded-2xl border border-border bg-background px-4 pt-2.5 pb-3"
+            >
+              <View className="flex-1">
+                <Text className="font-poppins text-[12px] leading-[16px] text-lingua-muted">
+                  Password
+                </Text>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="••••••••"
+                  placeholderTextColor="#9CA3AF"
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoComplete="new-password"
+                  autoCorrect={false}
+                  editable={!showVerification}
+                  style={styles.textInput}
+                />
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
+              >
+                <Image
+                  source={showPassword ? images.iconEyeOff : images.iconEye}
+                  style={styles.eyeIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </View>
+
             {errorMessage && !showVerification ? (
-              <Text className="mt-2 typo-body-sm text-lingua-error">
+              <Text className="mt-2.5 typo-body-sm text-lingua-error">
                 {errorMessage}
               </Text>
             ) : null}
@@ -184,12 +264,12 @@ export default function SignUp() {
               className="mt-5 h-[54px] w-full items-center justify-center rounded-2xl bg-lingua-purple"
             >
               <Text className="font-poppins-semibold text-[16px] text-white">
-                {fetchStatus === "fetching" ? "Sending..." : "Sign Up"}
+                {fetchStatus === "fetching" ? "Creating account..." : "Sign Up"}
               </Text>
             </TouchableOpacity>
 
             {/* Divider */}
-            <View className="mt-7 flex-row items-center gap-4">
+            <View className="mt-6 flex-row items-center gap-4">
               <View className="h-[1px] flex-1 bg-border" />
               <Text className="font-poppins text-[13px] text-lingua-muted">
                 or continue with
@@ -198,8 +278,9 @@ export default function SignUp() {
             </View>
 
             {/* Social Auth Buttons */}
-            <View className="mt-5 gap-3">
+            <View className="mt-4 gap-3">
               <TouchableOpacity
+                onPress={() => void handleSocialAuth("oauth_google")}
                 activeOpacity={0.85}
                 style={styles.socialButtonShadow}
                 className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
@@ -217,6 +298,7 @@ export default function SignUp() {
               </TouchableOpacity>
 
               <TouchableOpacity
+                onPress={() => void handleSocialAuth("oauth_facebook")}
                 activeOpacity={0.85}
                 style={styles.socialButtonShadow}
                 className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
@@ -234,6 +316,7 @@ export default function SignUp() {
               </TouchableOpacity>
 
               <TouchableOpacity
+                onPress={() => void handleSocialAuth("oauth_apple")}
                 activeOpacity={0.85}
                 style={styles.socialButtonShadow}
                 className="h-[52px] w-full items-center justify-center rounded-2xl border border-border bg-background px-5"
@@ -252,7 +335,7 @@ export default function SignUp() {
             </View>
 
             {/* Log in Footer */}
-            <View className="mt-auto flex-row items-center justify-center gap-1.5 pt-7 pb-2">
+            <View className="mt-auto flex-row items-center justify-center gap-1.5 pt-6 pb-2">
               <Text className="typo-body-md text-lingua-muted">
                 Already have an account?
               </Text>
@@ -311,8 +394,8 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   mascotImage: {
-    width: 184,
-    height: 184,
+    width: 176,
+    height: 176,
   },
   inputCard: {
     zIndex: 1,
@@ -337,6 +420,10 @@ const styles = StyleSheet.create({
     color: "#0D132B",
     paddingVertical: 2,
     marginTop: 2,
+  },
+  eyeIcon: {
+    width: 22,
+    height: 22,
   },
   captchaContainer: {
     height: 0,

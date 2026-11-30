@@ -10,6 +10,8 @@ import earth from "@/assets/images/earth.png";
 import favicon from "@/assets/images/favicon.png";
 import icon from "@/assets/images/icon.png";
 import iconApple from "@/assets/images/icon-apple.png";
+import iconEye from "@/assets/images/icon-eye.png";
+import iconEyeOff from "@/assets/images/icon-eye-off.png";
 import iconFacebook from "@/assets/images/icon-facebook.png";
 import iconGoogle from "@/assets/images/icon-google.png";
 import mascotAuth from "@/assets/images/mascot-auth.png";
@@ -36,6 +38,8 @@ export const images = {
   iconGoogle,
   iconFacebook,
   iconApple,
+  iconEye,
+  iconEyeOff,
   splashIcon,
   favicon,
   androidIconBackground,
