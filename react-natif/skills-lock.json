@@ -203,6 +203,34 @@
       "sourceType": "github",
       "skillPath": "plugins/expo/skills/expo-web-to-native/SKILL.md",
       "computedHash": "65528c78dbfdd32470b4f7f68960fd3545e6589d381c04fab44876466dd7c9d8"
+    },
+    "stream": {
+      "source": "GetStream/agent-skills",
+      "commit": "38a55f8bc2ac900e81e459b19c09c1f879169697",
+      "sourceType": "github",
+      "skillPath": "skills/stream/SKILL.md",
+      "computedHash": "883b229a40833877215ee028f8b7d0885da703fc7e36513b084b6db9942bf132"
+    },
+    "stream-builder": {
+      "source": "GetStream/agent-skills",
+      "commit": "38a55f8bc2ac900e81e459b19c09c1f879169697",
+      "sourceType": "github",
+      "skillPath": "skills/stream-builder/SKILL.md",
+      "computedHash": "491654e3576c3fed28137476e08359cc3af48527262496cc5688e4404169bf7a"
+    },
+    "stream-docs": {
+      "source": "GetStream/agent-skills",
+      "commit": "38a55f8bc2ac900e81e459b19c09c1f879169697",
+      "sourceType": "github",
+      "skillPath": "skills/stream-docs/SKILL.md",
+      "computedHash": "79c246643a528d599f360177d6235af512d7834ba928b93a28a0dae524d9f83a"
+    },
+    "stream-react-native": {
+      "source": "GetStream/agent-skills",
+      "commit": "38a55f8bc2ac900e81e459b19c09c1f879169697",
+      "sourceType": "github",
+      "skillPath": "skills/stream-react-native/SKILL.md",
+      "computedHash": "9748ff1d522a5c3a7ad2b36e38a3144341eaf7144b09425b5b2f2f0373627f49"
     }
   }
 }
