@@ -26,6 +26,7 @@ let selectedLanguage = 'ja';
 let selectedId = '';
 let pushed;
 let active;
+let activeIds = {};
 let handlers = new Map();
 const element = tag => function MockElement({ children, onPress, disabled, accessibilityLabel }) {
   if (onPress && accessibilityLabel) handlers.set(accessibilityLabel, onPress);
@@ -45,13 +46,13 @@ Module._load = function (request, parent, isMain) {
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { push: href => { pushed = href; }, replace: () => {} }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
     '@/components/AppIcon': { __esModule: true, default: () => null },
-    '@/components/lessons/LessonImage': { __esModule: true, default: () => null },
+    '@/components/lessons/LessonImage': { __esModule: true, default: ({ title }) => React.createElement('span', { 'data-lesson-image': title }) },
     '@/constants/images': { images: { audioTeacherScene: 1, teacherPortrait: 2 } },
     '@/data/languages': { getLanguageByCode },
     '@/data/lessons': { getLessonById, getLessonsByUnit },
     '@/data/units': { getUnitsByLanguage },
     '@/data/plan': { getCurrentLesson },
-    '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage, completedLessonIds: [], activeLessonIds: {}, setActiveLesson: (language, id) => { active = { language, id }; } }) },
+    '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage, completedLessonIds: [], activeLessonIds: activeIds, setActiveLesson: (language, id) => { active = { language, id }; activeIds = { ...activeIds, [language]: id }; } }) },
     '@/theme': { colors: { neutrals: { textPrimary: '#000' } } },
   };
   return request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
@@ -74,8 +75,23 @@ test('every language lists at least five lessons and every card opens its own ID
       handler[1]();
       assert.deepEqual(pushed, { pathname: '/learn/[id]', params: { id: item.id } });
       assert.deepEqual(active, { language: language.code, id: item.id });
+      const selectedMarkup = renderToStaticMarkup(React.createElement(Learn));
+      assert.ok(selectedMarkup.includes(`data-lesson-image="${escapeHtml(item.title)}"`), `${item.id}: wrong Learn image`);
     }
   }
+});
+
+test('selected lesson updates the Learn title and image after opening it', () => {
+  selectedLanguage = 'es'; activeIds = {}; handlers = new Map();
+  renderToStaticMarkup(React.createElement(Learn));
+  const items = lessons.filter(item => item.languageCode === 'es');
+  const target = items.find(item => item.title === 'At the Café');
+  const handler = [...handlers.entries()].find(([label]) => label.includes(target.title));
+  assert.ok(handler);
+  handler[1]();
+  const html = renderToStaticMarkup(React.createElement(Learn));
+  assert.match(html, /data-lesson-image="At the Café"/);
+  assert.ok(html.includes(target.title));
 });
 
 test('every lesson renders its own language, title, goals, phrases and teacher context', () => {

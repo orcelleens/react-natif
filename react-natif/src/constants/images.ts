@@ -25,6 +25,11 @@ import iconEyeOff from "@/assets/images/icon-eye-off.png";
 import iconFacebook from "@/assets/images/icon-facebook.png";
 import iconGoogle from "@/assets/images/icon-google.png";
 import iconSearch from "@/assets/images/icon-search.png";
+import lessonCafe from "@/assets/images/lessons/cafe.jpg";
+import lessonDailyLife from "@/assets/images/lessons/daily-life.jpg";
+import lessonGreetings from "@/assets/images/lessons/greetings.jpg";
+import lessonShopping from "@/assets/images/lessons/shopping.jpg";
+import lessonTravel from "@/assets/images/lessons/travel.jpg";
 import mascotAuth from "@/assets/images/mascot-auth.png";
 import mascotLogo from "@/assets/images/moscot-logo.png";
 import mascotWelcome from "@/assets/images/mascot-welcome.png";
@@ -82,20 +87,15 @@ export const flagImages: Record<LanguageCode, ImageSourcePropType> = {
 
 export type ImageKey = keyof typeof images;
 
-/** Topic-specific Unsplash placeholders until lesson illustrations are supplied. */
+/** Bundled Unsplash placeholders, matched to the current curriculum topics. */
 export function getLessonImage(title: string): ImageSourcePropType {
   const topic = title.toLowerCase();
-  let photo = "photo-1529156069898-49953e39b3ac"; // conversations and introductions
-  if (topic.includes("café") || topic.includes("food") || topic.includes("drink")) {
-    photo = "photo-1501339847302-ac426a4a7cbb";
-  } else if (topic.includes("travel") || topic.includes("direction")) {
-    photo = "photo-1488646953014-85cb44e25828";
-  } else if (topic.includes("shopping")) {
-    photo = "photo-1441986300917-64674bd600d8";
-  } else if (topic.includes("daily")) {
-    photo = "photo-1490730141103-6cac27aaab94";
-  }
-  return { uri: `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1100&q=80` };
+  if (topic.includes("café") || topic.includes("cafe") || topic.includes("bakery") || topic.includes("food") || topic.includes("drink")) return lessonCafe;
+  if (topic.includes("travel") || topic.includes("direction")) return lessonTravel;
+  if (topic.includes("shopping")) return lessonShopping;
+  if (topic.includes("daily")) return lessonDailyLife;
+  if (topic.includes("greeting") || topic.includes("introduction") || topic.includes("bonjour")) return lessonGreetings;
+  return palace;
 }
 
 /** Bundled Material Symbols used on Android and web, independent of font loading. */

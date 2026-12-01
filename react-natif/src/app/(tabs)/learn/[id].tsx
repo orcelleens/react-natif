@@ -42,7 +42,7 @@ export default function AudioLesson() {
   }[audio.status];
   const canStart = audio.available && (audio.status === "idle" || audio.status === "ended" || audio.status === "error");
   const displayName = audio.userName || user?.fullName || user?.username || "Learner";
-  const sceneHeight = Math.min((width - 24) * 1.04, height * 0.42, 440);
+  const sceneHeight = Math.min((width - 24) * 1.16, height * 0.46, 480);
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safeArea}>
@@ -64,8 +64,8 @@ export default function AudioLesson() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View className="audio-stage">
             <View className="audio-stage__scene" style={{ height: sceneHeight }}>
-              <Image source={images.audioTeacherScene} className="audio-stage__background" resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
-              <Image source={images.teacherPortrait} className="audio-stage__portrait" resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
+              <Image source={images.audioTeacherScene} className="audio-stage__background" style={styles.sceneImage} resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
+              <Image source={images.teacherPortrait} className="audio-stage__portrait" style={styles.portraitImage} resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
               <View className="audio-bubble" accessibilityLiveRegion="polite">
                 <Text className="audio-bubble__name">{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
                 <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
@@ -150,6 +150,9 @@ export default function AudioLesson() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
+  // React Native Web otherwise overrides sizing classes with intrinsic asset dimensions.
+  sceneImage: { width: "100%", height: "100%" },
+  portraitImage: { width: 96, height: 148 },
   sheetSafeArea: { flexShrink: 1 },
   content: { paddingBottom: 24 },
   detailsContent: { paddingBottom: 16 },
