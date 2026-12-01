@@ -8,6 +8,7 @@
     "scheme": "reactnatif",
     "userInterfaceStyle": "automatic",
     "android": {
+      "package": "com.orcelleens.reactnatif",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
