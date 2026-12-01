@@ -41,6 +41,9 @@ interface LearningState {
   hasHydrated: boolean;
   /** Lessons the user finished, across all languages */
   completedLessonIds: string[];
+  /** Most recently opened lesson per language. */
+  activeLessonIds: Partial<Record<LanguageCode, string>>;
+  setActiveLesson: (language: LanguageCode, lessonId: string) => void;
   /** Ids of today's plan items (see `data/plan.ts`) the user finished */
   completedPlanItemIds: string[];
   /** XP earned today, reset by the app when a new day starts */
@@ -70,6 +73,9 @@ export const useLearningStore = create<LearningState>()(
       languageOwnerId: null,
       hasHydrated: false,
       ...INITIAL_PROGRESS,
+      activeLessonIds: {},
+      setActiveLesson: (language, lessonId) =>
+        set((state) => ({ activeLessonIds: { ...state.activeLessonIds, [language]: lessonId } })),
       setSelectedLanguage: (language: LanguageCode, ownerId = null) =>
         set({
           selectedLanguage: language,
@@ -104,6 +110,7 @@ export const useLearningStore = create<LearningState>()(
         selectedLanguage: state.selectedLanguage,
         languageOwnerId: state.languageOwnerId,
         completedLessonIds: state.completedLessonIds,
+        activeLessonIds: state.activeLessonIds,
         completedPlanItemIds: state.completedPlanItemIds,
         xpToday: state.xpToday,
         streakDays: state.streakDays,

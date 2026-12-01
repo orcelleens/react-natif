@@ -37,6 +37,13 @@ export const units: Unit[] = [
     level: "beginner",
     lessonIds: ["ja-u1-l1", "ja-u1-l2"],
   },
+  ...(["ko", "de", "zh"] as const).map((code): Unit => ({
+    id: `${code}-unit-1`, languageCode: code, order: 1,
+    title: "Everyday Essentials",
+    description: "Practise introductions, cafés, directions and shopping.",
+    level: "beginner",
+    lessonIds: Array.from({ length: 5 }, (_, index) => `${code}-u1-l${index + 1}`),
+  })),
 ];
 
 export function getUnitsByLanguage(languageCode: LanguageCode): Unit[] {

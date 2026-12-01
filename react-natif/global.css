@@ -516,3 +516,19 @@
 @utility next-up-card__call {
   @apply ml-3 h-10 w-10 items-center justify-center rounded-full bg-lingua-grass;
 }
+
+/* Lessons screen */
+@utility lessons-header { @apply flex-row items-center px-5 pt-3 pb-3; }
+@utility lessons-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
+@utility lessons-header__subtitle { @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-slate; }
+@utility lessons-hero { @apply w-full h-[235px] bg-lingua-bubble-blue; }
+@utility lessons-tabs { @apply mx-4 -mt-4 flex-row rounded-[20px] bg-[#F2F0F5] p-1; }
+@utility lessons-tabs__item { @apply h-[52px] flex-1 items-center justify-center rounded-[16px]; }
+@utility lessons-tabs__selected { @apply bg-white border-b-[3px] border-lingua-deep-purple; }
+@utility lessons-tabs__label { @apply font-poppins-medium text-[16px] text-lingua-slate; }
+@utility lessons-card { @apply mb-2.5 flex-row items-center rounded-[18px] border border-[#E9EAF1] bg-white px-5 py-4; }
+@utility lessons-card--active { @apply border-2 border-[#A08AFF] bg-[#F8F7FC]; }
+@utility lessons-card__number { @apply font-poppins-medium text-[14px] leading-5 text-lingua-slate; }
+@utility lessons-card__title { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
+@utility lessons-card__status { @apply mt-1 font-poppins text-[13px] leading-5 text-lingua-slate; }
+@utility lessons-unit { @apply mb-2 mt-3 font-poppins-semibold text-[15px] text-lingua-slate; }

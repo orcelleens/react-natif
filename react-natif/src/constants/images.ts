@@ -79,3 +79,19 @@ export const flagImages: Record<LanguageCode, ImageSourcePropType> = {
 };
 
 export type ImageKey = keyof typeof images;
+
+/** Topic-specific Unsplash placeholders until lesson illustrations are supplied. */
+export function getLessonImage(title: string): ImageSourcePropType {
+  const topic = title.toLowerCase();
+  let photo = "photo-1529156069898-49953e39b3ac"; // conversations and introductions
+  if (topic.includes("café") || topic.includes("food") || topic.includes("drink")) {
+    photo = "photo-1501339847302-ac426a4a7cbb";
+  } else if (topic.includes("travel") || topic.includes("direction")) {
+    photo = "photo-1488646953014-85cb44e25828";
+  } else if (topic.includes("shopping")) {
+    photo = "photo-1441986300917-64674bd600d8";
+  } else if (topic.includes("daily")) {
+    photo = "photo-1490730141103-6cac27aaab94";
+  }
+  return { uri: `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1100&q=80` };
+}
