@@ -20,7 +20,10 @@ let destination = '';
 const element = tag => function MockElement({ children, onPress, disabled, accessibilityLabel }) {
   return React.createElement(tag, { onClick: onPress, disabled, 'aria-label': accessibilityLabel }, children);
 };
-const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), StyleSheet: { create: value => value } };
+let showModalContents = false;
+let modalVisible = false;
+const Modal = ({ visible, children }) => { modalVisible = visible; return showModalContents ? children : null; };
+const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), Modal, useWindowDimensions: () => ({ width: 390, height: 844 }), StyleSheet: { create: value => value } };
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
@@ -29,7 +32,7 @@ Module._load = function (request, parent, isMain) {
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { replace: href => { destination = href; } }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
     '@/components/AppIcon': { __esModule: true, default: () => null },
-    '@/constants/images': { images: { mascotWelcomeCropped: 1, teacherPortrait: 2 } },
+    '@/constants/images': { images: { audioTeacherScene: 1, teacherPortrait: 2 } },
     '@/data/languages': { getLanguageByCode: () => ({ name: 'Spanish' }) },
     '@/data/lessons': { getLessonById: id => id === lesson.id ? lesson : undefined },
     '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage }) },
@@ -45,7 +48,13 @@ const Screen = require(path.join(__dirname, '../src/app/(tabs)/learn/[id].tsx'))
 
 test('audio lesson displays the selected lesson and its teacher context', () => {
   selectedId = 'es-test'; selectedLanguage = 'es';
+  const main = renderToStaticMarkup(React.createElement(Screen));
+  assert.equal(modalVisible, false);
+  assert.match(main, /View lesson details/);
+  assert.doesNotMatch(main, /Lesson goals/);
+  showModalContents = true;
   const html = renderToStaticMarkup(React.createElement(Screen));
+  showModalContents = false;
   for (const text of ['Spanish', 'Ordering coffee', 'Order politely', 'Un café', 'A coffee', 'Sofia', '¿Qué desea?', 'What would you like?', 'At a café']) {
     assert.ok(html.includes(text), `missing ${text}`);
   }
