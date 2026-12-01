@@ -18,6 +18,7 @@ import AuthField from "@/components/AuthField";
 import BackButton from "@/components/BackButton";
 import VerificationModal from "@/components/VerificationModal";
 import { images } from "@/constants/images";
+import { getSocialAuthMessage } from "@/lib/socialAuth";
 import { useAuthStore } from "@/store/authStore";
 import {
   hasSelectedLanguageForUser,
@@ -158,12 +159,14 @@ export default function SignIn() {
   const handleSocialAuth = async (strategy: OAuthStrategy) => {
     setErrorMessage("");
     try {
-      const { createdSessionId, setActive } = await startSSOFlow({ strategy });
-      if (createdSessionId && setActive) {
-        await setActive({ session: createdSessionId });
+      const result = await startSSOFlow({ strategy });
+      if (result.createdSessionId && result.setActive) {
+        await result.setActive({ session: result.createdSessionId });
         setIsVerified(true);
         router.replace("/");
+        return;
       }
+      setErrorMessage(getSocialAuthMessage(result));
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Social sign in failed"
