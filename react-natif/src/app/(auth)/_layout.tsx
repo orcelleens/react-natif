@@ -1,11 +1,29 @@
-import { Redirect, Stack } from "expo-router";
 import { useAuth } from "@clerk/expo";
+import { Redirect, Stack } from "expo-router";
+
+import {
+  hasSelectedLanguageForUser,
+  useLearningStore,
+} from "@/store/learningStore";
 
 export default function AuthLayout() {
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, userId } = useAuth();
+  const selectedLanguage = useLearningStore((state) => state.selectedLanguage);
+  const languageOwnerId = useLearningStore((state) => state.languageOwnerId);
+  const hasHydrated = useLearningStore((state) => state.hasHydrated);
 
-  if (!isLoaded) return null;
-  if (isSignedIn) return <Redirect href="/" />;
+  if (!isLoaded || !hasHydrated) {
+    return null;
+  }
+
+  if (isSignedIn) {
+    const hasLanguage = hasSelectedLanguageForUser(
+      selectedLanguage,
+      languageOwnerId,
+      userId
+    );
+    return <Redirect href={hasLanguage ? "/" : "/language-selection"} />;
+  }
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }

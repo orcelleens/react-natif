@@ -12,10 +12,23 @@
   /* Onboarding colors */
   --color-lingua-text: #0D132B;
   --color-lingua-muted: #6B7280;
+  /* Inactive bottom tab icons and labels (05-home-and-tab-navigation.png) */
+  --color-lingua-slate: #666B88;
   --color-lingua-error: #FF4D4F;
   --color-lingua-bubble-blue: #EAF2FF;
   --color-lingua-bubble-purple: #F1EBFF;
   --color-lingua-bubble-peach: #FFF1E6;
+
+  /* Home screen (05-home-and-tab-navigation.png) */
+  --color-lingua-peach: #FDF7EF;
+  --color-lingua-peach-track: #F5E3D3;
+  --color-lingua-orange: #EF8E36;
+  --color-lingua-coral: #ED5A54;
+  --color-lingua-sage: #F4F9EC;
+  --color-lingua-grass: #76C03B;
+  --color-lingua-indigo: #5741EB;
+  --color-lingua-lavender: #8C74F1;
+  --color-lingua-ring: #E1E1E6;
 
   --color-primary: #6C4EF5;
   --color-primary-deep: #5B3BF6;
@@ -292,3 +305,267 @@
 @utility onboarding-bubble {
   @apply absolute items-center justify-center rounded-[16px] px-5 py-3;
 }
+
+/* Mobile-first shell that fills phones and stays framed on wide web screens */
+@utility app-shell {
+  @apply flex-1 w-full max-w-[460px] self-center;
+}
+
+/* ==========================================================================
+   Bottom Tab Bar (BEM)
+   Floating white bar pinned to the bottom of the screen. The active indicator
+   circle is an absolutely positioned Animated.View, so it is styled in TabBar.tsx.
+   ========================================================================== */
+
+/* Full-width, transparent container pinned to the bottom edge */
+@utility tab-bar {
+  @apply absolute left-0 right-0 bottom-0;
+}
+
+/* Rounded white surface that floats above the screen content */
+@utility tab-bar__surface {
+  @apply mx-3 flex-row rounded-[20px] bg-background px-2 pt-1.5 pb-2.5;
+}
+
+/* One tappable tab, icon slot on top and label below */
+@utility tab-bar__item {
+  @apply flex-1 items-center;
+}
+
+/* Fixed square slot for the icon; same size as the active indicator circle */
+@utility tab-bar__icon {
+  @apply h-11 w-11 items-center justify-center;
+}
+
+/* Inactive tab label | 12px | Medium (500) */
+@utility tab-bar__label {
+  @apply mt-0.5 font-poppins-medium text-[12px] leading-4 text-lingua-slate;
+}
+
+@utility divider-line {
+  @apply flex-1 border-b border-border;
+}
+
+/* ==========================================================================
+   Home Screen (BEM) — 05-home-and-tab-navigation.png
+   The column fills the screen when space allows and can scroll on short screens,
+   with header on top, cards below, and spacing distributed evenly.
+   ========================================================================== */
+
+/* Page column. `justify-between` turns the cards' `mt-*` into minimum gaps. */
+@utility home {
+  @apply grow justify-between px-[30px] pt-3 pb-3;
+}
+
+/* Top bar: flag + greeting on the left, streak and bell on the right */
+@utility home-header {
+  @apply flex-row items-center justify-between;
+}
+
+@utility home-header__flag {
+  @apply h-10 w-10 rounded-full;
+}
+
+@utility home-header__greeting {
+  @apply ml-3.5 font-poppins-semibold text-[20px] leading-[30px] text-lingua-text;
+}
+
+@utility home-header__streak {
+  @apply flex-row items-center gap-1.5;
+}
+
+@utility home-header__streak-count {
+  @apply font-poppins-semibold text-[18px] leading-7 text-lingua-text;
+}
+
+/* Rounded white card surfaces shared by the Home sections */
+@utility home-card {
+  @apply rounded-[20px] overflow-hidden;
+}
+
+/* Daily goal — warm peach card with the progress bar and treasure */
+@utility goal-card {
+  @apply mt-5 shrink flex-row items-center justify-between bg-lingua-peach rounded-[20px] pl-5 pr-3 py-3;
+}
+
+@utility goal-card__title {
+  @apply font-poppins-medium text-[16px] leading-6 text-lingua-text;
+}
+
+@utility goal-card__value {
+  @apply mt-1 flex-row items-baseline;
+}
+
+@utility goal-card__current {
+  @apply font-poppins-bold text-[28px] leading-9 text-lingua-text;
+}
+
+@utility goal-card__target {
+  @apply ml-1 font-poppins text-[16px] leading-6 text-lingua-muted;
+}
+
+@utility goal-card__track {
+  @apply mt-3 h-2 w-[240px] rounded-full bg-lingua-peach-track overflow-hidden;
+}
+
+@utility goal-card__fill {
+  @apply h-full rounded-full bg-lingua-orange;
+}
+
+@utility goal-card__image {
+  @apply h-[72px] w-[72px];
+}
+
+/* Continue learning — purple gradient card with the palace illustration */
+@utility continue-card {
+  @apply mt-5 shrink flex-row items-center justify-between rounded-[20px] pl-6 pr-0 pt-3.5 pb-3.5 overflow-hidden;
+}
+
+@utility continue-card__eyebrow {
+  @apply font-poppins-medium text-[16px] leading-6 text-white/90;
+}
+
+@utility continue-card__title {
+  @apply mt-0.5 font-poppins-semibold text-[26px] leading-8 text-white;
+}
+
+@utility continue-card__meta {
+  @apply mt-0.5 font-poppins text-[16px] leading-6 text-white/85;
+}
+
+@utility continue-card__button {
+  @apply mt-4 h-10 self-start items-center justify-center rounded-full bg-white px-5;
+}
+
+@utility continue-card__button-text {
+  @apply font-poppins-semibold text-[16px] leading-6 text-lingua-purple;
+}
+
+@utility continue-card__image {
+  @apply h-[150px] w-[150px];
+}
+
+/* Section heading row: "Today's plan" + "View all" */
+@utility home-section {
+  @apply mt-5 flex-row items-center justify-between;
+}
+
+@utility home-section__title {
+  @apply font-poppins-semibold text-[18px] leading-7 text-lingua-text;
+}
+
+@utility home-section__action {
+  @apply font-poppins-medium text-[16px] leading-6 text-lingua-purple;
+}
+
+/* One row of today's plan: coloured icon square, text, status on the right */
+@utility plan-item {
+  @apply mt-1 flex-row items-center rounded-[20px] py-1;
+}
+
+@utility plan-item__icon {
+  @apply h-11 w-11 items-center justify-center rounded-[14px];
+}
+
+@utility plan-item__body {
+  @apply ml-5 flex-1 justify-center;
+}
+
+@utility plan-item__title {
+  @apply font-poppins-semibold text-[16px] leading-6 text-lingua-text;
+}
+
+@utility plan-item__subtitle {
+  @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+/* Status: filled purple circle with a check when done, thin ring otherwise */
+@utility plan-item__check {
+  @apply h-6 w-6 items-center justify-center rounded-full bg-lingua-purple;
+}
+
+@utility plan-item__ring {
+  @apply h-6 w-6 rounded-full border-2 border-lingua-ring;
+}
+
+/* Next up — sage card with the AI teacher portrait and a green call button */
+@utility next-up-card {
+  @apply mt-5 shrink flex-row items-center rounded-[20px] bg-lingua-sage pl-6 pr-4 py-1.5;
+}
+
+@utility next-up-card__body {
+  @apply flex-1;
+}
+
+@utility next-up-card__eyebrow {
+  @apply font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+@utility next-up-card__title {
+  @apply mt-0.5 font-poppins-semibold text-[18px] leading-6 text-lingua-text;
+}
+
+@utility next-up-card__subtitle {
+  @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-muted;
+}
+
+@utility next-up-card__avatar {
+  @apply h-[72px] w-[72px] rounded-full;
+}
+
+@utility next-up-card__call {
+  @apply ml-3 h-10 w-10 items-center justify-center rounded-full bg-lingua-grass;
+}
+
+/* Lessons screen */
+@utility lessons-header { @apply flex-row items-center px-5 pt-3 pb-3; }
+@utility lessons-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
+@utility lessons-header__subtitle { @apply mt-0.5 font-poppins text-[14px] leading-5 text-lingua-slate; }
+@utility lessons-hero { @apply w-full h-[235px] bg-lingua-bubble-blue; }
+@utility lessons-tabs { @apply mx-4 -mt-4 flex-row rounded-[20px] bg-[#F2F0F5] p-1; }
+@utility lessons-tabs__item { @apply h-[52px] flex-1 items-center justify-center rounded-[16px]; }
+@utility lessons-tabs__selected { @apply bg-white border-b-[3px] border-lingua-deep-purple; }
+@utility lessons-tabs__label { @apply font-poppins-medium text-[16px] text-lingua-slate; }
+@utility lessons-card { @apply mb-2.5 flex-row items-center rounded-[18px] border border-[#E9EAF1] bg-white px-5 py-4; }
+@utility lessons-card--active { @apply border-2 border-[#A08AFF] bg-[#F8F7FC]; }
+@utility lessons-card__number { @apply font-poppins-medium text-[14px] leading-5 text-lingua-slate; }
+@utility lessons-card__title { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
+@utility lessons-card__status { @apply mt-1 font-poppins text-[13px] leading-5 text-lingua-slate; }
+@utility lessons-unit { @apply mb-2 mt-3 font-poppins-semibold text-[15px] text-lingua-slate; }
+
+/* Audio lesson */
+@utility audio-header { @apply flex-row items-center px-5 pt-3 pb-4; }
+@utility audio-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
+@utility audio-header__status { @apply mt-0.5 font-poppins text-[12px] leading-5 text-lingua-slate; }
+@utility audio-header__lesson { @apply font-poppins-medium text-[12px] leading-5 text-lingua-text; }
+@utility audio-header__button { @apply ml-2 rounded-full border border-border px-3 py-2; }
+@utility audio-stage { @apply mx-3 overflow-hidden rounded-[24px] bg-[#D6D0CF]; }
+@utility audio-stage__scene { @apply relative w-full overflow-hidden bg-[#DED2C4]; }
+@utility audio-stage__background { @apply absolute h-full w-full; }
+@utility audio-stage__portrait { @apply absolute right-4 top-4 h-[148px] w-[96px] rounded-[16px] border-2 border-white; }
+@utility audio-stage__bottom { @apply items-center bg-[#D6D0CF] px-4 pb-5; }
+@utility audio-bubble { @apply absolute bottom-3 left-7 right-7 rounded-[20px] bg-white px-5 py-4; }
+@utility audio-bubble__name { @apply font-poppins-medium text-[12px] leading-5 text-lingua-deep-purple; }
+@utility audio-bubble__text { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
+@utility audio-bubble__translation { @apply mt-1 font-poppins text-[14px] leading-5 text-lingua-slate; }
+@utility audio-controls { @apply mt-5 w-full flex-row justify-around; }
+@utility audio-controls__item { @apply flex-1 items-center; }
+@utility audio-controls__circle { @apply h-[64px] w-[64px] items-center justify-center rounded-full bg-white; }
+@utility audio-controls__end { @apply h-[64px] w-[64px] items-center justify-center rounded-full bg-[#FF3B40]; }
+@utility audio-controls__label { @apply mt-2 text-center font-poppins-medium text-[12px] leading-4 text-lingua-text; }
+@utility audio-feedback { @apply mt-5 w-full flex-row rounded-[20px] bg-white py-5; }
+@utility audio-feedback__item { @apply flex-1 items-center justify-center px-1; }
+@utility audio-feedback__divider { @apply border-r border-[#E3E5EC]; }
+@utility audio-feedback__label { @apply text-center font-poppins-medium text-[12px] text-lingua-text; }
+@utility audio-feedback__value { @apply mt-2 text-center font-poppins text-[11px] text-lingua-slate; }
+@utility audio-details__overlay { @apply flex-1 justify-end bg-black/40; }
+@utility audio-details__sheet { @apply max-h-[85%] rounded-t-[24px] bg-white px-6 pt-5 pb-6; }
+@utility audio-details__header { @apply mb-3 flex-row items-center justify-between; }
+@utility audio-details__heading { @apply font-poppins-semibold text-[16px] leading-6 text-lingua-text; }
+@utility audio-details__body { @apply mt-2 font-poppins text-[14px] leading-6 text-lingua-slate; }
+
+/* Audio call status and actions */
+@utility audio-session__start { @apply self-center rounded-full bg-lingua-purple px-6 py-2.5; }
+@utility audio-session__start-text { @apply font-poppins-semibold text-[14px] text-white; }
+@utility audio-session__error { @apply mt-2 text-center font-poppins text-[13px] text-red-600; }
+@utility audio-session__note { @apply mt-2 text-center font-poppins text-[12px] text-lingua-muted; }

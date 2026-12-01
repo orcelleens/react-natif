@@ -13,6 +13,19 @@ export const colors = {
     DEFAULT: "#6C4EF5",
   },
 
+  // Home screen palette (05-home-and-tab-navigation.png)
+  home: {
+    indigo: "#5741EB",
+    lavender: "#8C74F1",
+    peach: "#FDF7EF",
+    peachTrack: "#F5E3D3",
+    orange: "#EF8E36",
+    coral: "#ED5A54",
+    sage: "#F4F9EC",
+    grass: "#76C03B",
+    ring: "#E1E1E6",
+  },
+
   // Semantic Colors
   semantic: {
     success: "#21C16B",
@@ -26,9 +39,13 @@ export const colors = {
   neutrals: {
     textPrimary: "#0D132B",
     textSecondary: "#6B7280",
+    slate: "#666B88",
+    placeholder: "#9CA3AF",
     border: "#E5E7EB",
     surface: "#F6F7FB",
+    surfaceElevated: "#FAFBFE",
     background: "#FFFFFF",
+    overlay: "rgba(13, 19, 43, 0.5)",
   },
 
   // Flat aliases matching Tailwind / global.css color tokens
@@ -36,6 +53,7 @@ export const colors = {
   "lingua-deep-purple": "#5B3BF6",
   "lingua-blue": "#4D8BFF",
   "lingua-green": "#21C16B",
+  "lingua-slate": "#666B88",
   success: "#21C16B",
   warning: "#FFC800",
   streak: "#FF8A00",
@@ -153,6 +171,24 @@ export const borderRadius = {
   xl: 20,
   "2xl": 24,
   full: 9999,
+} as const;
+
+export const radius = borderRadius;
+
+export const shadows = {
+  card: "0 2px 8px rgba(13, 19, 43, 0.04)",
+  selectedCard: "0 4px 14px rgba(108, 78, 245, 0.14)",
+  raised: "0 4px 12px rgba(13, 19, 43, 0.08)",
+  /** Floating elements such as the bottom tab bar: a tight edge shadow plus a soft drop */
+  floating: "0 1px 2px rgba(13, 19, 43, 0.04), 0 8px 24px rgba(13, 19, 43, 0.08)",
+  primary: "0 6px 16px rgba(108, 78, 245, 0.28)",
+  overlay: "0 12px 32px rgba(13, 19, 43, 0.18)",
+} as const;
+
+export const motion = {
+  fast: 150,
+  base: 250,
+  slow: 400,
 } as const;
 
 export type TypographyKey = keyof typeof typography;

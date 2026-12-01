@@ -62,3 +62,63 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Stream audio lesson setup
+
+Audio calls use Stream's React Native Video SDK in **audio-only** mode. Expo Go
+cannot load its native modules: build a development client. Calls start muted;
+permission is requested when the learner unmutes. The lesson illustration and
+opening phrase remain static: **there is no AI teacher or live transcription
+connected yet**, so joining by yourself will not produce a teacher response.
+The translation switch only shows or hides the lesson's prepared translation.
+
+1. In `react-natif/.env.local` (gitignored), keep the existing Clerk
+   publishable key and add the following values from your Clerk and Stream
+   dashboards. Do not share secrets in chat or commit them:
+
+   ```dotenv
+   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=<your existing Clerk publishable key>
+   CLERK_SECRET_KEY=<Clerk secret key for the same Clerk application>
+   STREAM_API_KEY=<Stream app API key>
+   STREAM_API_SECRET=<Stream app API secret>
+   ```
+
+   `CLERK_SECRET_KEY` and `STREAM_API_SECRET` are **server-only**: never add
+   `EXPO_PUBLIC_` to them. Expo API routes verify the Clerk bearer token and
+   derive the Stream identity on the server; the client never chooses its user ID.
+2. Install dependencies with `npm install`, then build the native app locally
+   with `npx expo run:android` (or `npx expo run:ios` on macOS). This requires
+   the Android Studio SDK/emulator or Xcode respectively. The generated
+   `android/` and `ios/` folders are ignored and managed by Expo prebuild.
+3. Start the dev server with `npx expo start --dev-client`, launch the
+   development build, sign in, select a language, open a lesson, and tap
+   **Start audio call**. Allow the microphone when unmuting. The screen shows
+   connection, mute, error and participant states; **End call** ends the Stream
+   call, and leaving the screen releases it. Android emulators have limited
+   audio support; real-device testing is recommended.
+4. API routes run in the Expo dev server locally. For production, deploy the
+   Expo server bundle and configure the Expo Router `origin` to its HTTPS
+   address, then set the server-only variables in the hosting provider's secret
+   settings. Never ship server secrets in the mobile app. See [Expo API routes](https://docs.expo.dev/router/web/api-routes/).
+
+**Access control:** this initial implementation uses the Stream `default` call
+ type and random call IDs. Stream's default grants can allow other authenticated
+ users who know an ID to join: membership alone does not make a call private.
+ Before production, configure a members-only call type and corresponding grants
+ in your Stream dashboard, then set its name as the server-only
+ `STREAM_CALL_TYPE` environment variable. Review
+ the dashboard settings before changing them because they affect the entire
+ Stream app; see [Stream call access](https://getstream.io/video/docs/api/calls/#restrict-call-access).
+ Do not treat the sample as a secure private tutoring room until this is done.
+
+## Before committing
+
+From the app directory, run `npm run verify:android` and `npm run verify:web`.
+Each runs TypeScript checks, Node tests (including bundled icon asset checks),
+and a Metro export for its platform. These check bundling, not a native build,
+emulator, or interactive browser session.
+
+If Metro reports that an asset is missing even though it exists, stop the dev
+server and restart it with `npx expo start --web --clear` (or
+`npx expo start --dev-client --clear` for a native development build). Then
+reload the app. This refreshes Metro’s cached file list and bundle.
