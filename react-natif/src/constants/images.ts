@@ -9,6 +9,7 @@ import type { LanguageCode } from "@/types/learning";
 import androidIconBackground from "@/assets/images/android-icon-background.png";
 import androidIconForeground from "@/assets/images/android-icon-foreground.png";
 import androidIconMonochrome from "@/assets/images/android-icon-monochrome.png";
+import audioTeacherScene from "@/assets/images/audio-teacher-scene.jpg";
 import earth from "@/assets/images/earth.png";
 import favicon from "@/assets/images/favicon.png";
 import flagDe from "@/assets/images/flag-de.png";
@@ -47,6 +48,7 @@ export const images = {
   treasure,
   /** Portrait of the AI teacher shown in the Home "Next up" card */
   teacherPortrait,
+  audioTeacherScene,
   icon,
   iconGoogle,
   iconFacebook,

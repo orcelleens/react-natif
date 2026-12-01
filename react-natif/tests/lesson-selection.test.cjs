@@ -31,7 +31,10 @@ const element = tag => function MockElement({ children, onPress, disabled, acces
   if (onPress && accessibilityLabel) handlers.set(accessibilityLabel, onPress);
   return React.createElement(tag, { disabled }, children);
 };
-const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), StyleSheet: { create: value => value } };
+let showModalContents = false;
+let modalVisible = false;
+const Modal = ({ visible, children }) => { modalVisible = visible; return showModalContents ? children : null; };
+const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), Modal, useWindowDimensions: () => ({ width: 390, height: 844 }), StyleSheet: { create: value => value } };
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
@@ -41,7 +44,7 @@ Module._load = function (request, parent, isMain) {
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
     '@/components/AppIcon': { __esModule: true, default: () => null },
     '@/components/lessons/LessonImage': { __esModule: true, default: () => null },
-    '@/constants/images': { images: { mascotWelcomeCropped: 1, teacherPortrait: 2 } },
+    '@/constants/images': { images: { audioTeacherScene: 1, teacherPortrait: 2 } },
     '@/data/languages': { getLanguageByCode },
     '@/data/lessons': { getLessonById, getLessonsByUnit },
     '@/data/units': { getUnitsByLanguage },
@@ -77,7 +80,10 @@ test('every lesson renders its own language, title, goals, phrases and teacher c
   for (const item of lessons) {
     selectedLanguage = item.languageCode;
     selectedId = item.id;
+    showModalContents = true;
     const html = renderToStaticMarkup(React.createElement(Screen));
+    showModalContents = false;
+    assert.equal(modalVisible, false);
     const expected = [getLanguageByCode(item.languageCode).name, item.title, ...item.goals.map(goal => goal.description), ...item.phrases.flatMap(phrase => [phrase.text, phrase.translation]), item.aiTeacher.personaName, item.aiTeacher.role, item.aiTeacher.scenario, item.aiTeacher.openingLine, item.aiTeacher.openingTranslation, ...item.aiTeacher.coachingTips];
     for (const text of expected) assert.ok(html.includes(escapeHtml(text)), `${item.id}: missing ${text}`);
     assert.match(html, /Audio session unavailable/);
