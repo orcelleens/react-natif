@@ -110,3 +110,15 @@ The translation switch only shows or hides the lesson's prepared translation.
  the dashboard settings before changing them because they affect the entire
  Stream app; see [Stream call access](https://getstream.io/video/docs/api/calls/#restrict-call-access).
  Do not treat the sample as a secure private tutoring room until this is done.
+
+## Before committing
+
+From the app directory, run `npm run verify:android` and `npm run verify:web`.
+Each runs TypeScript checks, Node tests (including bundled icon asset checks),
+and a Metro export for its platform. These check bundling, not a native build,
+emulator, or interactive browser session.
+
+If Metro reports that an asset is missing even though it exists, stop the dev
+server and restart it with `npx expo start --web --clear` (or
+`npx expo start --dev-client --clear` for a native development build). Then
+reload the app. This refreshes Metro’s cached file list and bundle.
