@@ -61,7 +61,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "verify:android": "npm run typecheck && npm test && expo export --platform android --output-dir dist/verify-android",
+    "verify:web": "npm run typecheck && npm test && expo export --platform web --output-dir dist/verify-web"
   },
   "overrides": {
     "lightningcss": "1.30.1"
