@@ -542,7 +542,7 @@
 @utility audio-stage { @apply mx-3 overflow-hidden rounded-[24px] bg-[#D6D0CF]; }
 @utility audio-stage__scene { @apply relative w-full overflow-hidden bg-[#DED2C4]; }
 @utility audio-stage__background { @apply absolute h-full w-full; }
-@utility audio-stage__portrait { @apply absolute right-4 top-4 h-[132px] w-[88px] rounded-[16px] border-2 border-white; }
+@utility audio-stage__portrait { @apply absolute right-4 top-4 h-[148px] w-[96px] rounded-[16px] border-2 border-white; }
 @utility audio-stage__bottom { @apply items-center bg-[#D6D0CF] px-4 pb-5; }
 @utility audio-bubble { @apply absolute bottom-3 left-7 right-7 rounded-[20px] bg-white px-5 py-4; }
 @utility audio-bubble__name { @apply font-poppins-medium text-[12px] leading-5 text-lingua-deep-purple; }
