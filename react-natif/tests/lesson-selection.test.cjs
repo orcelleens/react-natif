@@ -1,0 +1,85 @@
+/* global __dirname */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const ts = require('typescript');
+
+const resolveFilename = Module._resolveFilename;
+Module._resolveFilename = function (request, parent, ...rest) {
+  return resolveFilename.call(this, request.startsWith('@/') ? path.join(__dirname, '../src', request.slice(2)) : request, parent, ...rest);
+};
+for (const extension of ['.ts', '.tsx']) {
+  require.extensions[extension] = (module, filename) => {
+    const source = fs.readFileSync(filename, 'utf8');
+    module._compile(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
+  };
+}
+const { lessons, getLessonById, getLessonsByUnit } = require('../src/data/lessons.ts');
+const { languages, getLanguageByCode } = require('../src/data/languages.ts');
+const { getUnitsByLanguage } = require('../src/data/units.ts');
+const { getCurrentLesson } = require('../src/data/plan.ts');
+let selectedLanguage = 'ja';
+let selectedId = '';
+let pushed;
+let active;
+let handlers = new Map();
+const element = tag => function MockElement({ children, onPress, disabled, accessibilityLabel }) {
+  if (onPress && accessibilityLabel) handlers.set(accessibilityLabel, onPress);
+  return React.createElement(tag, { disabled }, children);
+};
+const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), StyleSheet: { create: value => value } };
+const originalLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  const mocks = {
+    'react-native': native,
+    'react-native-safe-area-context': { SafeAreaView: element('div') },
+    'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { push: href => { pushed = href; }, replace: () => {} }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
+    'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
+    '@/components/AppIcon': { __esModule: true, default: () => null },
+    '@/components/lessons/LessonImage': { __esModule: true, default: () => null },
+    '@/constants/images': { images: { mascotWelcomeCropped: 1, teacherPortrait: 2 } },
+    '@/data/languages': { getLanguageByCode },
+    '@/data/lessons': { getLessonById, getLessonsByUnit },
+    '@/data/units': { getUnitsByLanguage },
+    '@/data/plan': { getCurrentLesson },
+    '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage, completedLessonIds: [], activeLessonIds: {}, setActiveLesson: (language, id) => { active = { language, id }; } }) },
+    '@/theme': { colors: { neutrals: { textPrimary: '#000' } } },
+  };
+  return request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
+};
+const Learn = require('../src/app/(tabs)/learn/index.tsx').default;
+const Screen = require('../src/app/(tabs)/learn/[id].tsx').default;
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+
+test('every language lists at least five lessons and every card opens its own ID', () => {
+  for (const language of languages) {
+    selectedLanguage = language.code;
+    handlers = new Map();
+    renderToStaticMarkup(React.createElement(Learn));
+    const items = lessons.filter(item => item.languageCode === language.code);
+    assert.ok(items.length >= 5, language.name);
+    for (const item of items) {
+      const handler = [...handlers.entries()].find(([label]) => label.includes(item.title) && label.startsWith('Lesson '));
+      assert.ok(handler, `missing card: ${item.id}`);
+      pushed = undefined; active = undefined;
+      handler[1]();
+      assert.deepEqual(pushed, { pathname: '/learn/[id]', params: { id: item.id } });
+      assert.deepEqual(active, { language: language.code, id: item.id });
+    }
+  }
+});
+
+test('every lesson renders its own language, title, goals, phrases and teacher context', () => {
+  for (const item of lessons) {
+    selectedLanguage = item.languageCode;
+    selectedId = item.id;
+    const html = renderToStaticMarkup(React.createElement(Screen));
+    const expected = [getLanguageByCode(item.languageCode).name, item.title, ...item.goals.map(goal => goal.description), ...item.phrases.flatMap(phrase => [phrase.text, phrase.translation]), item.aiTeacher.personaName, item.aiTeacher.role, item.aiTeacher.scenario, item.aiTeacher.openingLine, item.aiTeacher.openingTranslation, ...item.aiTeacher.coachingTips];
+    for (const text of expected) assert.ok(html.includes(escapeHtml(text)), `${item.id}: missing ${text}`);
+    assert.match(html, /Audio session unavailable/);
+  }
+});

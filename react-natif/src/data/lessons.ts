@@ -1,8 +1,10 @@
 import type { LanguageCode, Lesson } from "@/types/learning";
 import { additionalLessons } from "@/data/additional-lessons";
+import { expandedLessons } from "@/data/expanded-lessons";
 
 export const lessons: Lesson[] = [
   ...additionalLessons,
+  ...expandedLessons,
   {
     id: "es-u1-l1",
     unitId: "es-unit-1",

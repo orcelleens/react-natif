@@ -21,11 +21,11 @@ const { languages } = require('../src/data/languages.ts');
 const { lessons, getLessonsByUnit } = require('../src/data/lessons.ts');
 const { getUnitsByLanguage } = require('../src/data/units.ts');
 
-test('every language has consistent units and at least two selectable lessons', () => {
+test('every language has consistent units and at least five selectable lessons', () => {
   for (const language of languages) {
     const units = getUnitsByLanguage(language.code);
     const items = units.flatMap(unit => getLessonsByUnit(unit.id));
-    assert.ok(items.length >= 2, language.name);
+    assert.ok(items.length >= 5, language.name);
     assert.ok(items.every(lesson => lesson.languageCode === language.code));
     for (const unit of units) {
       assert.deepEqual(getLessonsByUnit(unit.id).map(lesson => lesson.id), unit.lessonIds);
