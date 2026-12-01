@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUser } from "@clerk/expo";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -8,17 +9,20 @@ import AppIcon from "@/components/AppIcon";
 import { images } from "@/constants/images";
 import { getLanguageByCode } from "@/data/languages";
 import { getLessonById } from "@/data/lessons";
+import { useAudioLesson } from "@/hooks/useAudioLesson";
 import { useLearningStore } from "@/store/learningStore";
 
-/** Audio lesson UI. A live audio session will be connected in a later feature. */
+/** Audio-only Stream session using the selected lesson. */
 export default function AudioLesson() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useUser();
   const selectedLanguage = useLearningStore((state) => state.selectedLanguage);
   const tabBarHeight = useBottomTabBarHeight();
   const { width, height } = useWindowDimensions();
   const [subtitles, setSubtitles] = useState(true);
   const [showDetails, setShowDetails] = useState(false);
   const lesson = getLessonById(id);
+  const audio = useAudioLesson(id ?? "", selectedLanguage ?? "");
 
   if (!lesson || lesson.languageCode !== selectedLanguage) {
     return <Redirect href="/learn" />;
@@ -27,6 +31,17 @@ export default function AudioLesson() {
   const language = getLanguageByCode(lesson.languageCode);
   const closeLesson = () => router.replace("/learn");
   // Keep the image, controls and feedback visible above the tab bar on phones.
+  const statusText = {
+    idle: "Ready to start",
+    loading: "Preparing audio…",
+    connecting: "Connecting…",
+    joined: audio.muted ? "Joined · Microphone muted" : "Joined · Microphone on",
+    reconnecting: "Reconnecting…",
+    error: "Audio connection error",
+    ended: "Call ended",
+  }[audio.status];
+  const canStart = audio.available && (audio.status === "idle" || audio.status === "ended" || audio.status === "error");
+  const displayName = audio.userName || user?.fullName || user?.username || "Learner";
   const sceneHeight = Math.min((width - 24) * 1.04, height * 0.42, 440);
 
   return (
@@ -39,7 +54,8 @@ export default function AudioLesson() {
           <View className="flex-1">
             <Text className="audio-header__title">AI Teacher</Text>
             <Text className="audio-header__lesson" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
-            <Text className="audio-header__status">● Preview · Audio session unavailable</Text>
+            <Text className="audio-header__status" accessibilityLiveRegion="polite">● {statusText}</Text>
+            <Text className="audio-header__lesson" numberOfLines={1}>{displayName}{audio.status === "joined" ? ` · ${audio.participantCount} in call` : ""}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="View lesson details" onPress={() => setShowDetails(true)} className="audio-header__button">
             <Text className="audio-header__lesson">Lesson</Text>
@@ -57,24 +73,31 @@ export default function AudioLesson() {
               </View>
             </View>
             <View className="audio-stage__bottom">
+              {canStart ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={audio.status === "idle" ? "Start audio call" : "Start a new audio call"} onPress={audio.start} className="audio-session__start">
+                  <Text className="audio-session__start-text">{audio.status === "idle" ? "Start audio call" : "Try a new call"}</Text>
+                </Pressable>
+              ) : null}
+              {audio.error ? <Text className="audio-session__error" accessibilityLiveRegion="polite">{audio.error}</Text> : null}
+              <Text className="audio-session__note">Audio call only · AI teacher not connected</Text>
               <View className="audio-controls">
                 <View className="audio-controls__item">
-                  <Pressable disabled accessibilityRole="button" accessibilityLabel="Microphone unavailable until audio is connected" accessibilityState={{ disabled: true }} className="audio-controls__circle opacity-60">
-                    <AppIcon ios="mic.slash.fill" material="mic_off" size={25} color="#0D132B" />
+                  <Pressable disabled={audio.status !== "joined" || audio.busy} accessibilityRole="button" accessibilityLabel={audio.muted ? "Unmute microphone" : "Mute microphone"} accessibilityState={{ disabled: audio.status !== "joined" || audio.busy }} onPress={audio.toggleMute} className={`audio-controls__circle ${audio.status !== "joined" ? "opacity-60" : ""}`}>
+                    <AppIcon ios={audio.muted ? "mic.slash.fill" : "mic.fill"} material={audio.muted ? "mic_off" : "mic"} size={25} color="#0D132B" />
                   </Pressable>
-                  <Text className="audio-controls__label">Mic unavailable</Text>
+                  <Text className="audio-controls__label">{audio.status !== "joined" ? "Mic unavailable" : audio.muted ? "Muted" : "Mic on"}</Text>
                 </View>
                 <View className="audio-controls__item">
-                  <Pressable accessibilityRole="switch" accessibilityLabel="Show translations" accessibilityState={{ checked: subtitles }} onPress={() => setSubtitles((visible) => !visible)} className="audio-controls__circle">
+                  <Pressable accessibilityRole="switch" accessibilityLabel="Show lesson translation" accessibilityState={{ checked: subtitles }} onPress={() => setSubtitles((visible) => !visible)} className="audio-controls__circle">
                     <AppIcon ios="captions.bubble" material="subtitles" size={25} color={subtitles ? "#5B3BF6" : "#0D132B"} />
                   </Pressable>
-                  <Text className="audio-controls__label">Subtitles {subtitles ? "on" : "off"}</Text>
+                  <Text className="audio-controls__label">Translation {subtitles ? "on" : "off"}</Text>
                 </View>
                 <View className="audio-controls__item">
-                  <Pressable accessibilityRole="button" accessibilityLabel="End lesson and return to lessons" onPress={closeLesson} className="audio-controls__end">
+                  <Pressable accessibilityRole="button" accessibilityLabel="End audio call" disabled={audio.busy} accessibilityState={{ disabled: audio.busy }} onPress={audio.end} className="audio-controls__end">
                     <AppIcon ios="phone.down.fill" material="call_end" size={27} color="#FFFFFF" />
                   </Pressable>
-                  <Text className="audio-controls__label">End lesson</Text>
+                  <Text className="audio-controls__label">End call</Text>
                 </View>
               </View>
               <View className="audio-feedback" accessibilityLabel="Feedback is not yet available">

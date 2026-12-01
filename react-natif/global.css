@@ -563,3 +563,9 @@
 @utility audio-details__header { @apply mb-3 flex-row items-center justify-between; }
 @utility audio-details__heading { @apply font-poppins-semibold text-[16px] leading-6 text-lingua-text; }
 @utility audio-details__body { @apply mt-2 font-poppins text-[14px] leading-6 text-lingua-slate; }
+
+/* Audio call status and actions */
+@utility audio-session__start { @apply self-center rounded-full bg-lingua-purple px-6 py-2.5; }
+@utility audio-session__start-text { @apply font-poppins-semibold text-[14px] text-white; }
+@utility audio-session__error { @apply mt-2 text-center font-poppins text-[13px] text-red-600; }
+@utility audio-session__note { @apply mt-2 text-center font-poppins text-[12px] text-lingua-muted; }

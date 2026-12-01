@@ -39,6 +39,8 @@ const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
+    '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, toggleMute() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { push: href => { pushed = href; }, replace: () => {} }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
@@ -86,6 +88,7 @@ test('every lesson renders its own language, title, goals, phrases and teacher c
     assert.equal(modalVisible, false);
     const expected = [getLanguageByCode(item.languageCode).name, item.title, ...item.goals.map(goal => goal.description), ...item.phrases.flatMap(phrase => [phrase.text, phrase.translation]), item.aiTeacher.personaName, item.aiTeacher.role, item.aiTeacher.scenario, item.aiTeacher.openingLine, item.aiTeacher.openingTranslation, ...item.aiTeacher.coachingTips];
     for (const text of expected) assert.ok(html.includes(escapeHtml(text)), `${item.id}: missing ${text}`);
-    assert.match(html, /Audio session unavailable/);
+    assert.match(html, /Ready to start/);
+    assert.match(html, /AI teacher not connected/);
   }
 });

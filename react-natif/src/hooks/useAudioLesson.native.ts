@@ -1,0 +1,121 @@
+import { CallingState, type Call } from "@stream-io/video-react-native-sdk";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
+
+import type { AudioLessonState, AudioStatus } from "./useAudioLesson";
+import { streamRequest } from "@/lib/stream-api";
+import { useStreamConnection } from "@/providers/StreamProvider";
+
+interface Session {
+  cancelled: boolean;
+  joining: boolean;
+  call?: Call;
+  abort: AbortController;
+  unsubscribe: (() => void)[];
+}
+
+async function leaveCall(call: Call) {
+  if (call.state.callingState !== CallingState.LEFT) await call.leave();
+}
+
+/** The screen owns its call, including cancellation while a join is in flight. */
+export function useAudioLesson(lessonId: string, language: string): AudioLessonState {
+  const connect = useStreamConnection();
+  const session = useRef<Session | null>(null);
+  const operation = useRef<Promise<void> | null>(null);
+  const [status, setStatus] = useState<AudioStatus>("idle");
+  const [muted, setMuted] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
+  const [participantCount, setParticipantCount] = useState(0);
+
+  const dispose = useCallback((active: Session) => {
+    active.cancelled = true;
+    active.abort.abort();
+    active.unsubscribe.forEach((fn) => fn());
+    active.unsubscribe = [];
+    if (active.call && !active.joining) void leaveCall(active.call).catch(() => {});
+  }, []);
+
+  useEffect(() => () => {
+    if (session.current) dispose(session.current);
+    session.current = null;
+  }, [dispose, lessonId, language]);
+
+  // Tab navigators can keep screens mounted after another tab is selected.
+  useFocusEffect(useCallback(() => () => {
+    if (session.current) {
+      dispose(session.current);
+      session.current = null;
+      setStatus("ended");
+    }
+  }, [dispose]));
+
+  const start = useCallback(() => {
+    if (session.current && !session.current.cancelled) return;
+    const active: Session = { cancelled: false, joining: false, abort: new AbortController(), unsubscribe: [] };
+    session.current = active;
+    setStatus("loading"); setBusy(false); setError(null); setMuted(true); setParticipantCount(0);
+    const previousOperation = operation.current;
+    const task = (async () => {
+      try {
+        // Never overlap an earlier cancelled join with a new call.
+        if (previousOperation) await previousOperation;
+        if (active.cancelled) return;
+        const connection = await connect();
+        if (active.cancelled) return;
+        setUserName(connection.user.name);
+        const info = await streamRequest<{ callId: string; callType: string }>("/api/stream/call", await connection.getClerkToken(), { lessonId, language }, active.abort.signal);
+        if (active.cancelled) return;
+        const call = connection.client.call(info.callType, info.callId, { reuseInstance: true });
+        active.call = call;
+        const calling = call.state.callingState$.subscribe((state) => {
+          if (active.cancelled) return;
+          if (state === CallingState.JOINED) setStatus("joined");
+          else if (state === CallingState.OFFLINE || state === CallingState.RECONNECTING || state === CallingState.MIGRATING) setStatus("reconnecting");
+          else if (state === CallingState.RECONNECTING_FAILED) { dispose(active); setParticipantCount(0); setError("Connection lost. Please try a new call."); setStatus("error"); }
+          else if (state === CallingState.LEFT) { dispose(active); setStatus("ended"); }
+        });
+        active.unsubscribe.push(() => calling.unsubscribe());
+        const microphone = call.microphone.state.status$.subscribe((value) => { if (!active.cancelled) setMuted(value !== "enabled"); });
+        active.unsubscribe.push(() => microphone.unsubscribe());
+        const participants = call.state.participants$.subscribe((value) => { if (!active.cancelled) setParticipantCount(value.length); });
+        active.unsubscribe.push(() => participants.unsubscribe());
+        setStatus("connecting");
+        active.joining = true;
+        try { await call.join(); } finally { active.joining = false; }
+        if (active.cancelled) { await leaveCall(call).catch(() => {}); return; }
+        setStatus("joined");
+      } catch (err) {
+        if (active.cancelled) {
+          if (active.call && !active.joining) await leaveCall(active.call).catch(() => {});
+          return;
+        }
+        dispose(active);
+        setStatus("error");
+        setError(err instanceof Error ? err.message : "Could not join the audio lesson. Please try again.");
+      }
+    })();
+    operation.current = task;
+    void task.finally(() => { if (operation.current === task) operation.current = null; });
+  }, [connect, dispose, language, lessonId]);
+
+  const toggleMute = useCallback(() => {
+    const active = session.current;
+    if (!active?.call || active.cancelled || busy || status !== "joined") return;
+    setBusy(true); setError(null);
+    void active.call.microphone.toggle().catch(() => { if (!active.cancelled) setError("Could not change the microphone. Check microphone permission and try again."); }).finally(() => { if (!active.cancelled) setBusy(false); });
+  }, [busy, status]);
+
+  const end = useCallback(() => {
+    const active = session.current;
+    if (!active || active.cancelled) { setStatus("ended"); return; }
+    // Ending while connecting cancels the pending join; completed joins end globally.
+    if (active.joining || !active.call) { dispose(active); setStatus("ended"); return; }
+    setBusy(true);
+    void active.call.endCall().then(() => { if (!active.cancelled) { dispose(active); setStatus("ended"); setError(null); } }).catch(() => { if (!active.cancelled) setError("Could not end the call. Please try again."); }).finally(() => { if (session.current === active) setBusy(false); });
+  }, [dispose]);
+
+  return { available: true, status, muted, busy, error, userName, participantCount, start, toggleMute, end };
+}

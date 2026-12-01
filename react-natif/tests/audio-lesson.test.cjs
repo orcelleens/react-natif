@@ -28,6 +28,8 @@ const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
+    '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, toggleMute() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { replace: href => { destination = href; } }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
@@ -58,8 +60,9 @@ test('audio lesson displays the selected lesson and its teacher context', () => 
   for (const text of ['Spanish', 'Ordering coffee', 'Order politely', 'Un café', 'A coffee', 'Sofia', '¿Qué desea?', 'What would you like?', 'At a café']) {
     assert.ok(html.includes(text), `missing ${text}`);
   }
-  assert.match(html, /Audio session unavailable/);
-  assert.match(html, /Microphone unavailable until audio is connected/);
+  assert.match(html, /Ready to start/);
+  assert.match(html, /AI teacher not connected/);
+  assert.match(html, /Unmute microphone/);
   assert.match(html, /disabled=""/);
 });
 

@@ -112,6 +112,7 @@ export const materialIcons = {
   translate: require("@/assets/icons/translate.png"),
   check: require("@/assets/icons/check.png"),
   arrow_back_ios: require("@/assets/icons/arrow_back_ios.png"),
+  mic: require("@/assets/icons/mic.png"),
   mic_off: require("@/assets/icons/mic_off.png"),
   subtitles: require("@/assets/icons/subtitles.png"),
   call_end: require("@/assets/icons/call_end.png"),
