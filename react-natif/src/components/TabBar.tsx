@@ -1,5 +1,6 @@
 import { use, useEffect, useRef, useState } from "react";
 import {
+  Platform,
   Pressable,
   type LayoutChangeEvent,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
   BottomTabBarHeightCallbackContext,
   type BottomTabBarProps,
 } from "expo-router/js-tabs";
+import { PlatformPressable, useLinkBuilder } from "expo-router/react-navigation";
 import Animated, {
   Easing,
   Extrapolation,
@@ -66,6 +68,7 @@ export default function TabBar({
   navigateToTab,
 }: BottomTabBarProps) {
   const reduceMotion = useReducedMotion();
+  const { buildHref } = useLinkBuilder();
 
   // Lets screens read the real height of this bar through `useBottomTabBarHeight()`.
   const onHeightChange = use(BottomTabBarHeightCallbackContext);
@@ -131,6 +134,8 @@ export default function TabBar({
   return (
     <View
       className="tab-bar"
+      accessibilityRole={Platform.OS === "web" ? "navigation" : undefined}
+      accessibilityLabel={Platform.OS === "web" ? "Main navigation" : undefined}
       style={{ paddingBottom: insets.bottom }}
       onLayout={(event) => onHeightChange?.(event.nativeEvent.layout.height)}
     >
@@ -150,6 +155,7 @@ export default function TabBar({
               key={route.key}
               tab={tab}
               isFocused={index === state.index}
+              href={Platform.OS === "web" ? buildHref(route.name, route.params) : undefined}
               centerX={layout ? layout.x + layout.width / 2 : null}
               indicatorX={indicatorX}
               isPositioned={isPositioned}
@@ -166,6 +172,7 @@ export default function TabBar({
 interface TabBarButtonProps {
   tab: TabItem;
   isFocused: boolean;
+  href?: string;
   /** Horizontal centre of this tab inside the bar surface; null until measured. */
   centerX: number | null;
   indicatorX: SharedValue<number>;
@@ -177,6 +184,7 @@ interface TabBarButtonProps {
 function TabBarButton({
   tab,
   isFocused,
+  href,
   centerX,
   indicatorX,
   isPositioned,
@@ -210,16 +218,8 @@ function TabBarButton({
     };
   });
 
-  return (
-    <Pressable
-      onLayout={onLayout}
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityLabel={tab.label}
-      accessibilityState={{ selected: isFocused }}
-      className="tab-bar__item"
-      style={({ pressed }) => (pressed ? styles.pressed : undefined)}
-    >
+  const content = (
+    <>
       <Animated.View style={[styles.stack, inactiveStyle]}>
         <View className="tab-bar__icon">
           <TabIcon name={tab.name} />
@@ -232,6 +232,37 @@ function TabBarButton({
       <Animated.View style={[styles.activeIcon, activeStyle]}>
         <TabIcon name={tab.name} active />
       </Animated.View>
+    </>
+  );
+
+  if (Platform.OS === "web") {
+    return (
+      <PlatformPressable
+        href={href}
+        onLayout={onLayout}
+        onPress={onPress}
+        accessibilityRole="link"
+        accessibilityLabel={tab.label}
+        aria-current={isFocused ? "page" : undefined}
+        className="tab-bar__item"
+        pressOpacity={0.85}
+      >
+        {content}
+      </PlatformPressable>
+    );
+  }
+
+  return (
+    <Pressable
+      onLayout={onLayout}
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityLabel={tab.label}
+      accessibilityState={{ selected: isFocused }}
+      className="tab-bar__item"
+      style={({ pressed }) => (pressed ? styles.pressed : undefined)}
+    >
+      {content}
     </Pressable>
   );
 }

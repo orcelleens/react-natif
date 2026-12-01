@@ -26,6 +26,14 @@ test('shows the requirements of a transferred sign-up', () => {
   assert.match(message, /verify email address/);
 });
 
+test('explains missing requirements for a standalone sign-up', () => {
+  const message = getSocialAuthMessage(result({
+    signUp: { status: 'missing_requirements', missingFields: ['first_name'], unverifiedFields: ['email_address'] },
+  }));
+  assert.match(message, /provide first name/);
+  assert.match(message, /verify email address/);
+});
+
 test('explains sign-in verification and password requirements', () => {
   for (const status of ['needs_second_factor', 'needs_client_trust']) {
     assert.match(getSocialAuthMessage(result({ signIn: { status } })), /verification/);

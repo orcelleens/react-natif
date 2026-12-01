@@ -61,6 +61,7 @@ export default function AuthField({
         <Text className="typo-caption">{label}</Text>
         <TextInput
           {...inputProps}
+          accessibilityLabel={label}
           placeholderTextColor={colors.neutrals.placeholder}
           selectionColor={colors.primary.purple}
           secureTextEntry={isPassword ? !showPassword : false}
