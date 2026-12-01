@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import TabIcon from "@/components/TabIcon";
@@ -8,13 +9,14 @@ interface TabPlaceholderProps {
   /** Route name of the tab, see `constants/tabs.ts`; also provides the title and icon */
   tab: TabName;
   description: string;
+  children?: ReactNode;
 }
 
 /**
  * Friendly empty state shown by a tab screen until its real UI exists:
  * the tab icon in a soft circle, the tab title and a short description.
  */
-export default function TabPlaceholder({ tab, description }: TabPlaceholderProps) {
+export default function TabPlaceholder({ tab, description, children }: TabPlaceholderProps) {
   const label = TABS.find((item) => item.name === tab)?.label ?? tab;
 
   return (
@@ -26,6 +28,7 @@ export default function TabPlaceholder({ tab, description }: TabPlaceholderProps
       <Text className="typo-body-md mt-2 text-center text-lingua-muted">
         {description}
       </Text>
+      {children}
     </View>
   );
 }

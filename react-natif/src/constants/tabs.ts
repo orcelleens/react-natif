@@ -1,4 +1,6 @@
-import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+import type { SFSymbol } from "expo-symbols";
+
+import type { MaterialIconName } from "@/constants/images";
 
 /**
  * Route names of the bottom tabs. They map 1:1 to the files in `src/app/(tabs)/`.
@@ -16,7 +18,7 @@ export interface TabItem {
     active: SFSymbol;
   };
   /** Material Symbol rendered on Android and web */
-  material: AndroidSymbol;
+  material: MaterialIconName;
 }
 
 export const TABS: readonly TabItem[] = [

@@ -348,13 +348,13 @@
 
 /* ==========================================================================
    Home Screen (BEM) — 05-home-and-tab-navigation.png
-   The whole screen is one non-scrolling column: header on top, cards below,
-   spacing distributed evenly so it fits from small phones to large ones.
+   The column fills the screen when space allows and can scroll on short screens,
+   with header on top, cards below, and spacing distributed evenly.
    ========================================================================== */
 
 /* Page column. `justify-between` turns the cards' `mt-*` into minimum gaps. */
 @utility home {
-  @apply flex-1 justify-between px-[30px] pt-3 pb-3;
+  @apply grow justify-between px-[30px] pt-3 pb-3;
 }
 
 /* Top bar: flag + greeting on the left, streak and bell on the right */

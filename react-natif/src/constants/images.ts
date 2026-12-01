@@ -97,3 +97,28 @@ export function getLessonImage(title: string): ImageSourcePropType {
   }
   return { uri: `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1100&q=80` };
 }
+
+/** Bundled Material Symbols used on Android and web, independent of font loading. */
+export const materialIcons = {
+  home: require("@/assets/icons/home.png"),
+  menu_book: require("@/assets/icons/menu_book.png"),
+  smart_toy: require("@/assets/icons/smart_toy.png"),
+  chat_bubble_outline: require("@/assets/icons/chat_bubble_outline.png"),
+  person_outline: require("@/assets/icons/person_outline.png"),
+  local_fire_department: require("@/assets/icons/local_fire_department.png"),
+  notifications: require("@/assets/icons/notifications.png"),
+  videocam: require("@/assets/icons/videocam.png"),
+  headphones: require("@/assets/icons/headphones.png"),
+  translate: require("@/assets/icons/translate.png"),
+  check: require("@/assets/icons/check.png"),
+  arrow_back_ios: require("@/assets/icons/arrow_back_ios.png"),
+  mic_off: require("@/assets/icons/mic_off.png"),
+  subtitles: require("@/assets/icons/subtitles.png"),
+  call_end: require("@/assets/icons/call_end.png"),
+  close: require("@/assets/icons/close.png"),
+  bookmark_border: require("@/assets/icons/bookmark_border.png"),
+  auto_awesome: require("@/assets/icons/auto_awesome.png"),
+  chevron_right: require("@/assets/icons/chevron_right.png"),
+} as const satisfies Record<string, ImageSourcePropType>;
+
+export type MaterialIconName = keyof typeof materialIcons;

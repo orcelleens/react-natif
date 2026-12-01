@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Image,
   ScrollView,
@@ -41,15 +41,9 @@ export default function LanguageSelection() {
   );
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [pendingCode, setPendingCode] = useState<LanguageCode>(
-    hasExistingSelection ? selectedLanguage : "es"
-  );
-
-  useEffect(() => {
-    if (hasHydrated && hasExistingSelection) {
-      setPendingCode(selectedLanguage);
-    }
-  }, [hasHydrated, hasExistingSelection, selectedLanguage]);
+  // A null draft follows the persisted selection even if hydration finishes later.
+  const [draftCode, setPendingCode] = useState<LanguageCode | null>(null);
+  const pendingCode = draftCode ?? (hasExistingSelection ? selectedLanguage : "es");
 
   const filteredLanguages = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -84,7 +78,11 @@ export default function LanguageSelection() {
 
   const handleConfirm = () => {
     setSelectedLanguage(pendingCode, userId ?? null);
-    router.replace("/");
+    if (hasExistingSelection && router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
   };
 
   return (
