@@ -1,0 +1,63 @@
+/* global __dirname */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const ts = require('typescript');
+
+const lesson = {
+  id: 'es-test', languageCode: 'es', title: 'Ordering coffee', subtitle: 'Practise ordering',
+  goals: [{ id: 'goal-1', description: 'Order politely' }],
+  phrases: [{ id: 'phrase-1', text: 'Un café', translation: 'A coffee', pronunciation: 'oon kah-FEH' }],
+  aiTeacher: { personaName: 'Sofia', role: 'Spanish tutor', openingLine: '¿Qué desea?', openingTranslation: 'What would you like?', scenario: 'At a café', coachingTips: ['Say please.'] },
+};
+let selectedId = 'es-test';
+let selectedLanguage = 'es';
+let destination = '';
+const element = tag => function MockElement({ children, onPress, disabled, accessibilityLabel }) {
+  return React.createElement(tag, { onClick: onPress, disabled, 'aria-label': accessibilityLabel }, children);
+};
+const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), StyleSheet: { create: value => value } };
+const originalLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  const mocks = {
+    'react-native': native,
+    'react-native-safe-area-context': { SafeAreaView: element('div') },
+    'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { replace: href => { destination = href; } }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
+    'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
+    '@/components/AppIcon': { __esModule: true, default: () => null },
+    '@/constants/images': { images: { mascotWelcomeCropped: 1, teacherPortrait: 2 } },
+    '@/data/languages': { getLanguageByCode: () => ({ name: 'Spanish' }) },
+    '@/data/lessons': { getLessonById: id => id === lesson.id ? lesson : undefined },
+    '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage }) },
+  };
+  return request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
+};
+require.extensions['.tsx'] = (module, filename) => {
+  const source = fs.readFileSync(filename, 'utf8');
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  module._compile(output, filename);
+};
+const Screen = require(path.join(__dirname, '../src/app/(tabs)/learn/[id].tsx')).default;
+
+test('audio lesson displays the selected lesson and its teacher context', () => {
+  selectedId = 'es-test'; selectedLanguage = 'es';
+  const html = renderToStaticMarkup(React.createElement(Screen));
+  for (const text of ['Spanish', 'Ordering coffee', 'Order politely', 'Un café', 'A coffee', 'Sofia', '¿Qué desea?', 'What would you like?', 'At a café']) {
+    assert.ok(html.includes(text), `missing ${text}`);
+  }
+  assert.match(html, /Audio session unavailable/);
+  assert.match(html, /Microphone unavailable until audio is connected/);
+  assert.match(html, /disabled=""/);
+});
+
+test('unknown lessons or a different selected language return to Learn', () => {
+  selectedId = 'missing'; selectedLanguage = 'es';
+  assert.match(renderToStaticMarkup(React.createElement(Screen)), /redirect:\/learn/);
+  selectedId = 'es-test'; selectedLanguage = 'fr';
+  assert.match(renderToStaticMarkup(React.createElement(Screen)), /redirect:\/learn/);
+  assert.equal(destination, '');
+});

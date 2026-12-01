@@ -532,3 +532,28 @@
 @utility lessons-card__title { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
 @utility lessons-card__status { @apply mt-1 font-poppins text-[13px] leading-5 text-lingua-slate; }
 @utility lessons-unit { @apply mb-2 mt-3 font-poppins-semibold text-[15px] text-lingua-slate; }
+
+/* Audio lesson */
+@utility audio-header { @apply flex-row items-center px-5 pt-3 pb-4; }
+@utility audio-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
+@utility audio-header__status { @apply mt-1 font-poppins text-[12px] leading-5 text-lingua-slate; }
+@utility audio-stage { @apply mx-3 overflow-hidden rounded-[24px] bg-[#E6DBD0]; }
+@utility audio-stage__scene { @apply relative h-[300px] items-center justify-end overflow-hidden bg-[#DED2C4]; }
+@utility audio-stage__mascot { @apply h-[270px] w-[270px]; }
+@utility audio-stage__portrait { @apply absolute right-4 top-4 h-[104px] w-[80px] rounded-[16px] border-2 border-white; }
+@utility audio-stage__bottom { @apply items-center bg-[#E6DBD0] px-4 pb-5; }
+@utility audio-bubble { @apply -mt-3 w-full rounded-[20px] bg-white px-5 py-4; }
+@utility audio-bubble__name { @apply font-poppins-medium text-[12px] leading-5 text-lingua-deep-purple; }
+@utility audio-bubble__text { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
+@utility audio-bubble__translation { @apply mt-1 font-poppins text-[14px] leading-5 text-lingua-slate; }
+@utility audio-controls { @apply mt-5 w-full flex-row justify-around; }
+@utility audio-controls__item { @apply flex-1 items-center; }
+@utility audio-controls__circle { @apply h-[64px] w-[64px] items-center justify-center rounded-full bg-white; }
+@utility audio-controls__label { @apply mt-2 text-center font-poppins-medium text-[12px] leading-4 text-lingua-text; }
+@utility audio-feedback { @apply mt-5 w-full flex-row rounded-[20px] bg-white py-5; }
+@utility audio-feedback__item { @apply flex-1 items-center justify-center px-1; }
+@utility audio-feedback__label { @apply text-center font-poppins-medium text-[12px] text-lingua-text; }
+@utility audio-feedback__value { @apply mt-2 text-center font-poppins text-[11px] text-lingua-slate; }
+@utility audio-details { @apply mx-4 mt-5 rounded-[20px] border border-border bg-white px-5 py-4; }
+@utility audio-details__heading { @apply font-poppins-semibold text-[16px] leading-6 text-lingua-text; }
+@utility audio-details__body { @apply mt-2 font-poppins text-[14px] leading-6 text-lingua-slate; }

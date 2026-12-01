@@ -62,7 +62,7 @@ export default function LearnScreen() {
                 return (
                   <Pressable key={lesson.id} accessibilityRole="button" accessibilityLabel={`Lesson ${number}, ${lesson.title}, ${status}`} onPress={() => {
                     setActiveLesson(selectedLanguage, lesson.id);
-                    router.push({ pathname: "/lesson/[id]", params: { id: lesson.id } });
+                    router.push({ pathname: "/learn/[id]", params: { id: lesson.id } });
                   }} className={`lessons-card ${active ? "lessons-card--active" : ""}`}>
                     <View className="flex-1 pr-3">
                       <Text className={`lessons-card__number ${active ? "text-lingua-deep-purple" : ""}`}>Lesson {number}</Text>
