@@ -9,21 +9,38 @@ Stream call as the learner and teaches the lesson the app attached to that call.
 - **Language of instruction:** English. The selected language (`es`, `fr`, `ja`,
   `ko`, `de`, `zh`) is what gets taught, not what the teacher speaks.
 
-## Picking the model
-
-`LLM_PROVIDER` decides who speaks for the teacher. The two providers are not
-interchangeable: a Google AI Studio key only works with `gemini`, an OpenAI key
-only with `openai`.
-
-| `LLM_PROVIDER` | key | default model |
-| --- | --- | --- |
-| `gemini` | `GEMINI_API_KEY` (AI Studio) | `gemini-3.1-flash-live-preview` |
-| `openai` | `OPENAI_API_KEY` | `gpt-realtime` |
+## Quick start
 
 ```bash
-# vision-agent/.env
-LLM_PROVIDER=gemini
+cd vision-agent
+cp .env.example .env          # git-ignored
+# then fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
+```
+
+Only three values are required — the two Stream credentials and one provider
+key. Everything else has a working default.
+
+## Picking the model
+
+**Gemini Live (Google AI Studio) is the default.** To use OpenAI Realtime
+instead, set `LLM_PROVIDER=openai` and fill in `OPENAI_API_KEY`. The two
+providers are not interchangeable: a Google AI Studio key only works with
+`gemini`, an OpenAI key only with `openai`.
+
+| `LLM_PROVIDER` | key | default model | default voice |
+| --- | --- | --- | --- |
+| `gemini` *(default)* | `GEMINI_API_KEY` (AI Studio) | `gemini-3.1-flash-live-preview` | `Leda` |
+| `openai` | `OPENAI_API_KEY` | `gpt-realtime` | `marin` |
+
+```bash
+# vision-agent/.env — Gemini (recommended)
 GEMINI_API_KEY=your-ai-studio-key
+
+# vision-agent/.env — OpenAI instead
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your-openai-key
 ```
 
 Values already in the process environment win over the file, so a deployment can
@@ -50,11 +67,11 @@ teacher's system prompt, so one deployment serves every language and lesson.
 cd vision-agent
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env      # then set LLM_PROVIDER + the matching key
+cp .env.example .env      # then fill in the three required values
 ```
 
-`vision-agent/.env` overrides nothing already exported in your shell, and it is
-git-ignored.
+Values already exported in your shell win over `.env`, so a deployment can
+inject secrets without touching disk. `.env` itself is git-ignored.
 
 ## Run
 
