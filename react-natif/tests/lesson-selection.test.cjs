@@ -105,6 +105,6 @@ test('every lesson renders its own language, title, goals, phrases and teacher c
     const expected = [getLanguageByCode(item.languageCode).name, item.title, ...item.goals.map(goal => goal.description), ...item.phrases.flatMap(phrase => [phrase.text, phrase.translation]), item.aiTeacher.personaName, item.aiTeacher.role, item.aiTeacher.scenario, item.aiTeacher.openingLine, item.aiTeacher.openingTranslation, ...item.aiTeacher.coachingTips];
     for (const text of expected) assert.ok(html.includes(escapeHtml(text)), `${item.id}: missing ${text}`);
     assert.match(html, /Ready to start/);
-    assert.match(html, /AI teacher not connected/);
+    assert.match(html, /AI teacher waiting/);
   }
 });

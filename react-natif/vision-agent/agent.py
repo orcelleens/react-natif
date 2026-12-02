@@ -4,6 +4,9 @@ The teacher always speaks English and teaches the selected language through
 English. Which language/lesson to teach travels with the Stream call's `custom`
 data (see `call_data.py`), so the same service serves every lesson.
 
+The realtime provider is chosen with LLM_PROVIDER (openai | gemini); OpenAI
+Realtime and Gemini Live both do speech-to-speech, so nothing else changes.
+
 Run it:
 
     python agent.py serve --host 0.0.0.0 --port 8000   # HTTP API for the app
@@ -16,11 +19,12 @@ import logging
 
 from dotenv import load_dotenv
 from vision_agents.core import Agent, AgentLauncher, Runner, ServeOptions, User
-from vision_agents.plugins import getstream, openai
+from vision_agents.core.llm.realtime import Realtime
+from vision_agents.plugins import getstream
 
 from audio import LearnerAudioFilter
 from call_data import ensure_can_publish_audio, read_lesson
-from config import AGENT_DIR, ConfigError, Settings, load_environment
+from config import AGENT_DIR, GEMINI, ConfigError, Settings, load_environment
 from prompts import build_instructions, build_kickoff
 
 load_dotenv(AGENT_DIR / ".env")
@@ -28,6 +32,29 @@ load_environment()
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("ai-teacher")
+
+
+def build_realtime_llm(settings: Settings) -> Realtime:
+    """Create the speech-to-speech model for the configured provider."""
+    if settings.llm_provider == GEMINI:
+        # Imported lazily so an OpenAI-only install doesn't need the Gemini SDK.
+        from vision_agents.plugins import gemini
+
+        # Gemini Live only forwards video when a camera track is published;
+        # these lessons are audio-only, so nothing is ever sent.
+        return gemini.Realtime(
+            model=settings.realtime_model,
+            api_key=settings.gemini_api_key,
+        )
+
+    from vision_agents.plugins import openai
+
+    return openai.Realtime(
+        model=settings.realtime_model,
+        voice=settings.voice,
+        api_key=settings.openai_api_key,
+        send_video=False,
+    )
 
 
 async def create_agent(**kwargs) -> Agent:
@@ -39,14 +66,7 @@ async def create_agent(**kwargs) -> Agent:
         edge=getstream.Edge(),
         agent_user=User(id=settings.agent_user_id, name=settings.agent_user_name),
         instructions=build_instructions({}, settings.teacher_language),
-        # OpenAI Realtime does speech-to-speech; no separate STT/TTS needed.
-        # Voice only: never publish a video track.
-        llm=openai.Realtime(
-            model=settings.openai_realtime_model,
-            voice=settings.openai_voice,
-            api_key=settings.openai_api_key,
-            send_video=False,
-        ),
+        llm=build_realtime_llm(settings),
         # One learner per lesson: no need for the VAD model the default
         # multi-speaker filter downloads on startup.
         multi_speaker_filter=LearnerAudioFilter(),
@@ -67,9 +87,10 @@ async def join_call(agent: Agent, call_type: str, call_id: str, **kwargs) -> Non
     )
     agent.llm.set_instructions(build_instructions(lesson, settings.teacher_language))
     logger.info(
-        "Teaching lesson %s in %s",
+        "Teaching lesson %s in %s with %s",
         lesson.get("lesson_id", "unknown"),
         lesson.get("language", "unknown"),
+        settings.llm_provider,
     )
 
     await ensure_can_publish_audio(

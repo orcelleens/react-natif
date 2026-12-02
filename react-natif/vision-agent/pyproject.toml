@@ -6,7 +6,7 @@ requires-python = ">=3.10,<3.14"
 
 dependencies = [
   "python-dotenv>=1.2.2",
-  "vision-agents[openai,getstream]==0.6.9",
+  "vision-agents[openai,gemini,getstream]==0.6.9",
 ]
 
 [dependency-groups]

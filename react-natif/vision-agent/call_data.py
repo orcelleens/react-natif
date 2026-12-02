@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 LESSON_FIELDS = (
     "language",
     "language_code",
+    "language_name",
     "teacher_language",
     "lesson_id",
     "lesson_title",
@@ -72,22 +73,48 @@ async def read_lesson(
 async def ensure_can_publish_audio(
     call: StreamCall, *, agent_user_id: str, api_key: str, api_secret: str
 ) -> None:
-    """Best-effort `send-audio` grant so the teacher's voice reaches the call.
+    """Make sure the teacher can actually be heard.
 
-    The agent is not a member of the call the app created, so on call types
-    that restrict capabilities it would otherwise join muted.
+    In an ``audio_room`` the room starts in backstage and only admins and
+    moderators may publish audio, so the teacher needs:
+
+    1. an admin member role (the app normally sets this; repeat it so a bare
+       ``run --call-id`` works too),
+    2. the explicit ``send-audio`` capability, and
+    3. a live room — backstage blocks publishing for everyone.
+
+    Every step is best-effort: on a call type without backstage or without
+    restricted capabilities the plain defaults already work.
     """
     client = AsyncStream(api_key=api_key, api_secret=api_secret)
+    room = client.video.call(call.call_type, call.id)
+    admin_role = f"{call.call_type}-admin"
+
     try:
-        await client.video.call(call.call_type, call.id).update_user_permissions(
+        await room.update_call_members(
+            update_members=[{"user_id": agent_user_id, "role": admin_role}]
+        )
+    except Exception:  # noqa: BLE001 - role naming differs per call type
+        logger.warning(
+            "Could not add %s as %s on call %s", agent_user_id, admin_role, call.id
+        )
+
+    try:
+        await room.update_user_permissions(
             user_id=agent_user_id, grant_permissions=["send-audio"]
         )
-    except Exception:  # noqa: BLE001 - the default call type already allows it
+    except Exception:  # noqa: BLE001 - call types with open audio already allow it
         logger.warning(
             "Could not grant send-audio to %s on call %s; relying on the call "
             "type's default permissions.",
             agent_user_id,
             call.id,
         )
-    finally:
-        await client.aclose()
+
+    try:
+        # No-op when the room is already live or has no backstage.
+        await room.go_live()
+    except Exception:  # noqa: BLE001 - non-backstage call types reject goLive
+        logger.debug("Call %s did not need go_live()", call.id)
+
+    await client.aclose()

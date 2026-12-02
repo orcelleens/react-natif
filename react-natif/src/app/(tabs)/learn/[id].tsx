@@ -10,6 +10,7 @@ import { images } from "@/constants/images";
 import { getLanguageByCode } from "@/data/languages";
 import { getLessonById } from "@/data/lessons";
 import { useAudioLesson } from "@/hooks/useAudioLesson";
+import { useTeacherAgent } from "@/hooks/useTeacherAgent";
 import { useLearningStore } from "@/store/learningStore";
 
 /** Audio-only Stream session using the selected lesson. */
@@ -23,6 +24,16 @@ export default function AudioLesson() {
   const [showDetails, setShowDetails] = useState(false);
   const lesson = getLessonById(id);
   const audio = useAudioLesson(id ?? "", selectedLanguage ?? "");
+  // The teacher joins the same call once the learner is in it, and leaves when
+  // the call ends or this screen unmounts.
+  const agent = useTeacherAgent({
+    callId: audio.callId,
+    callType: audio.callType,
+    agentUserId: process.env.EXPO_PUBLIC_AGENT_USER_ID || "ai-teacher",
+    joined: audio.status === "joined",
+    participantIds: audio.participantIds,
+    getClerkToken: audio.getClerkToken ?? (async () => ""),
+  });
 
   if (!lesson || lesson.languageCode !== selectedLanguage) {
     return <Redirect href="/learn" />;
@@ -41,6 +52,12 @@ export default function AudioLesson() {
     ended: "Call ended",
   }[audio.status];
   const canStart = audio.available && (audio.status === "idle" || audio.status === "ended" || audio.status === "error");
+  const agentText = {
+    idle: "AI teacher waiting",
+    connecting: "AI teacher joining…",
+    connected: "AI teacher connected",
+    failed: "AI teacher unavailable",
+  }[agent.status];
   const displayName = audio.userName || user?.fullName || user?.username || "Learner";
   const sceneHeight = Math.min((width - 24) * 1.16, height * 0.46, 480);
 
@@ -55,6 +72,7 @@ export default function AudioLesson() {
             <Text className="audio-header__title">AI Teacher</Text>
             <Text className="audio-header__lesson" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
             <Text className="audio-header__status" accessibilityLiveRegion="polite">● {statusText}</Text>
+            <Text className={`audio-header__status ${agent.status === "failed" ? "audio-header__status--failed" : ""}`} accessibilityLiveRegion="polite">◆ {agentText}</Text>
             <Text className="audio-header__lesson" numberOfLines={1}>{displayName}{audio.status === "joined" ? ` · ${audio.participantCount} in call` : ""}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="View lesson details" onPress={() => setShowDetails(true)} className="audio-header__button">
@@ -79,7 +97,15 @@ export default function AudioLesson() {
                 </Pressable>
               ) : null}
               {audio.error ? <Text className="audio-session__error" accessibilityLiveRegion="polite">{audio.error}</Text> : null}
-              <Text className="audio-session__note">Audio call only · AI teacher not connected</Text>
+              <Text className="audio-session__note">
+                Audio call only · {agentText}
+                {agent.error ? ` · ${agent.error}` : ""}
+              </Text>
+              {agent.status === "failed" && audio.status === "joined" ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Retry the AI teacher" onPress={agent.retry} className="audio-session__start">
+                  <Text className="audio-session__start-text">Retry AI teacher</Text>
+                </Pressable>
+              ) : null}
               <View className="audio-controls">
                 <View className="audio-controls__item">
                   <Pressable disabled={audio.status !== "joined" || audio.busy} accessibilityRole="button" accessibilityLabel={audio.muted ? "Unmute microphone" : "Mute microphone"} accessibilityState={{ disabled: audio.status !== "joined" || audio.busy }} onPress={audio.toggleMute} className={`audio-controls__circle ${audio.status !== "joined" ? "opacity-60" : ""}`}>
