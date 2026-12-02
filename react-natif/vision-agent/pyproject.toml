@@ -1,0 +1,25 @@
+[project]
+name = "react-natif-vision-agent"
+version = "0.1.0"
+description = "Voice-only AI language teacher for the react-natif app."
+requires-python = ">=3.10,<3.14"
+
+dependencies = [
+  "python-dotenv>=1.2.2",
+  "vision-agents[openai,getstream]==0.6.9",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=1.0",
+]
+
+[tool.vision-agents.agent]
+entrypoint = "agent:runner"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
