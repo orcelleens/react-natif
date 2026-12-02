@@ -11,16 +11,43 @@ Stream call as the learner and teaches the lesson the app attached to that call.
 
 ## Quick start
 
+Use the block for your shell. The only difference is where the virtualenv puts
+its executables: `bin/` on macOS/Linux, `Scripts\` on Windows.
+
+**macOS / Linux (bash, zsh)**
+
 ```bash
 cd vision-agent
-cp .env.example .env          # git-ignored
-# then fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env                  # git-ignored
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
 ```
 
-Only three values are required — the two Stream credentials and one provider
-key. Everything else has a working default.
+**Windows (PowerShell)**
+
+```powershell
+cd vision-agent
+Copy-Item .env.example .env           # git-ignored
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
+```
+
+Then fill in `STREAM_API_KEY`, `STREAM_API_SECRET` and `GEMINI_API_KEY` in
+`.env`. Only those three values are required — everything else has a working
+default.
+
+> **Windows gotchas**
+> - Use `.venv\Scripts\`, not `.venv/bin/` — `bin/` only exists on Unix.
+> - `&&` does not work in older PowerShell 5.1; run each line separately, or
+>   use `;` / the `.venv\Scripts\Activate.ps1` activation script.
+> - If `.venv\Scripts\pip.exe` is missing, re-run `python -m venv .venv`; add
+>   `--upgrade-deps` to refresh pip/setuptools at the same time.
+> - Run the commands from `react-natif\vision-agent`, the folder that holds
+>   `agent.py` and `.env`. Running them from the repo root fails the same way.
+> - If PowerShell blocks the activation script, run
+>   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
 ## Picking the model
 
@@ -61,26 +88,24 @@ teacher's system prompt, so one deployment serves every language and lesson.
 | `vocabulary`, `phrases` | words to teach, `{word, translation, pronunciation}` |
 | `ai_teacher` | persona, role, scenario, `systemPrompt` brief, opening line, coaching tips |
 
-## Setup
+## Setup and run
 
-```bash
-cd vision-agent
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env      # then fill in the three required values
-```
+Already covered in [Quick start](#quick-start): create `.env`, install into
+`.venv`, then run `agent.py serve`.
 
 Values already exported in your shell win over `.env`, so a deployment can
 inject secrets without touching disk. `.env` itself is git-ignored.
 
-## Run
-
 ```bash
-# HTTP server the app's API routes call
+# macOS / Linux
 .venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
-
-# or join one call by hand
 .venv/bin/python agent.py run --call-id <call id> --no-demo
+```
+
+```powershell
+# Windows (PowerShell)
+.venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
+.venv\Scripts\python agent.py run --call-id <call id> --no-demo
 ```
 
 Open <http://127.0.0.1:8000/docs> for the generated API docs.
@@ -132,7 +157,8 @@ service also works on call types without backstage.
 ## Tests
 
 ```bash
-.venv/bin/pytest
+.venv/bin/pytest              # macOS / Linux
+.venv\Scripts\pytest           # Windows
 ```
 
 Covers prompt building and call-data parsing only — no network, no credentials.
