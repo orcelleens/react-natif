@@ -11,16 +11,51 @@ Stream call as the learner and teaches the lesson the app attached to that call.
 
 ## Quick start
 
+**`uv` is the simplest path and the same command on every OS** — it manages the
+virtualenv for you, so there is no `bin/` vs `Scripts\` difference and no manual
+`pip install`. The repo ships a `uv.lock`.
+
 ```bash
 cd vision-agent
-cp .env.example .env          # git-ignored
-# then fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+# fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
+uv run agent.py serve --host 0.0.0.0 --port 8000
+```
+
+No `uv` yet? Install it once with `pip install uv` (or see
+<https://docs.astral.sh/uv/getting-started/installation/>).
+
+Only three values are required in `.env` — the two Stream credentials and one
+provider key. Everything else has a working default.
+
+### Without uv (plain venv)
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
 ```
 
-Only three values are required — the two Stream credentials and one provider
-key. Everything else has a working default.
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
+```
+
+> **Windows gotchas**
+> - Use `.venv\Scripts\`, not `.venv/bin/` — `bin/` only exists on macOS/Linux.
+>   This is why `uv run` above is recommended.
+> - `&&` does not work in older PowerShell 5.1; run each line separately.
+> - If `.venv\Scripts\pip.exe` is missing, re-run `python -m venv .venv`; add
+>   `--upgrade-deps` to refresh pip at the same time.
+> - Run the commands from `react-natif\vision-agent`, the folder holding
+>   `agent.py` and `.env`.
+> - If PowerShell blocks activation, run
+>   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
 ## Picking the model
 
@@ -61,27 +96,20 @@ teacher's system prompt, so one deployment serves every language and lesson.
 | `vocabulary`, `phrases` | words to teach, `{word, translation, pronunciation}` |
 | `ai_teacher` | persona, role, scenario, `systemPrompt` brief, opening line, coaching tips |
 
-## Setup
+## Setup and run
+
+Already covered in [Quick start](#quick-start). In short:
 
 ```bash
-cd vision-agent
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env      # then fill in the three required values
+uv run agent.py serve --host 0.0.0.0 --port 8000   # HTTP server for the app
+uv run agent.py run --call-id <call id> --no-demo  # join one call by hand
 ```
 
 Values already exported in your shell win over `.env`, so a deployment can
 inject secrets without touching disk. `.env` itself is git-ignored.
 
-## Run
-
-```bash
-# HTTP server the app's API routes call
-.venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
-
-# or join one call by hand
-.venv/bin/python agent.py run --call-id <call id> --no-demo
-```
+If you change dependencies in `pyproject.toml`, refresh the lock with
+`uv lock` and commit `uv.lock`.
 
 Open <http://127.0.0.1:8000/docs> for the generated API docs.
 
@@ -132,7 +160,7 @@ service also works on call types without backstage.
 ## Tests
 
 ```bash
-.venv/bin/pytest
+uv run pytest        # any OS
 ```
 
 Covers prompt building and call-data parsing only — no network, no credentials.
