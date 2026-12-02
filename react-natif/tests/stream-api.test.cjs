@@ -14,10 +14,11 @@ let signedIn = true;
 let upserted;
 let callData;
 let tokenRequest;
+let liveCalls = 0;
 const stream = {
   upsertUsers: async users => { upserted = users; },
   generateUserToken: data => { tokenRequest = data; return 'stream-token'; },
-  video: { call: (type, id) => ({ getOrCreate: async data => { callData = { type, id, ...data }; } }) },
+  video: { call: (type, id) => ({ getOrCreate: async data => { callData = { type, id, ...data }; }, goLive: async () => { liveCalls += 1; } }) },
 };
 const load = Module._load;
 Module._load = function (request, parent, isMain) {
@@ -46,14 +47,28 @@ test('call validates lesson/language, uses verified user and disables video', as
   const response = await call.POST(post({ lessonId: 'es-u1-l1', language: 'es', userId: 'attacker' }));
   assert.equal(response.status, 200);
   const result = await response.json();
-  assert.equal(result.callType, 'default');
+  assert.equal(result.callType, 'audio_room');
   assert.equal(result.callId, callData.id);
   assert.equal(callData.data.created_by_id, 'clerk-verified');
-  assert.deepEqual(callData.data.members, [{ user_id: 'clerk-verified' }]);
+  assert.equal(callData.data.members[0].user_id, 'clerk-verified');
+  assert.equal(callData.data.members[0].role, 'audio_room-admin');
+  // The teacher is added as a member so it can publish into the room.
+  assert.equal(callData.data.members[1].user_id, 'ai-teacher');
   assert.deepEqual(callData.data.settings_override.video, { enabled: false, camera_default_on: false });
   assert.equal(callData.data.settings_override.audio.mic_default_on, false);
   assert.equal(callData.data.custom.lesson_id, 'es-u1-l1');
   assert.equal(callData.data.custom.language, 'es');
+  // The whole lesson travels with the call so the teacher can read it on join.
+  assert.equal(callData.data.custom.language_name, 'Spanish');
+  assert.equal(callData.data.custom.teacher_language, 'English');
+  assert.ok(callData.data.custom.goals.length > 0);
+  assert.ok(callData.data.custom.vocabulary[0].word);
+  assert.ok(callData.data.custom.vocabulary[0].translation);
+  assert.ok(callData.data.custom.phrases[0].text);
+  assert.equal(callData.data.custom.ai_teacher.personaName, 'Sofia');
+  assert.ok(callData.data.custom.ai_teacher.systemPrompt);
+  // audio_room starts in backstage; the room is taken live.
+  assert.equal(liveCalls, 1);
 });
 
 test('unauthenticated callers cannot create calls or receive tokens', async () => {

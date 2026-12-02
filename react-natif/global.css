@@ -537,6 +537,7 @@
 @utility audio-header { @apply flex-row items-center px-5 pt-3 pb-4; }
 @utility audio-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
 @utility audio-header__status { @apply mt-0.5 font-poppins text-[12px] leading-5 text-lingua-slate; }
+@utility audio-header__status--failed { @apply text-red-600; }
 @utility audio-header__lesson { @apply font-poppins-medium text-[12px] leading-5 text-lingua-text; }
 @utility audio-header__button { @apply ml-2 rounded-full border border-border px-3 py-2; }
 @utility audio-stage { @apply mx-3 overflow-hidden rounded-[24px] bg-[#D6D0CF]; }

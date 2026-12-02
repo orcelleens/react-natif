@@ -1,0 +1,2 @@
+python-dotenv>=1.2.2
+vision-agents[openai,gemini,getstream]==0.6.9
