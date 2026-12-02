@@ -38,6 +38,7 @@ Module._load = function (request, parent, isMain) {
     '@/data/languages': { getLanguageByCode: () => ({ name: 'Spanish' }) },
     '@/data/lessons': { getLessonById: id => id === lesson.id ? lesson : undefined },
     '@/store/learningStore': { useLearningStore: selector => selector({ selectedLanguage }) },
+    '@/hooks/useTeacherAgent': { useTeacherAgent: () => ({ status: 'idle', error: null, connected: false, retry() {} }) },
   };
   return request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
 };
@@ -61,7 +62,8 @@ test('audio lesson displays the selected lesson and its teacher context', () => 
     assert.ok(html.includes(text), `missing ${text}`);
   }
   assert.match(html, /Ready to start/);
-  assert.match(html, /AI teacher not connected/);
+  // The idle agent state is surfaced next to the call status.
+  assert.match(html, /AI teacher waiting/);
   assert.match(html, /Unmute microphone/);
   assert.match(html, /disabled=""/);
 });

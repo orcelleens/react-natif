@@ -1,4 +1,10 @@
 import { getLessonById } from "@/data/lessons";
+import {
+  AGENT_USER_ID,
+  LESSON_CALL_TYPE,
+  adminRole,
+  buildLessonCallData,
+} from "@/server/agent";
 import { authenticateStreamRequest, jsonResponse } from "@/server/stream";
 
 export async function POST(request: Request) {
@@ -13,18 +19,34 @@ export async function POST(request: Request) {
     if (!lesson || lesson.languageCode !== body.language) {
       return jsonResponse({ error: "The lesson does not match the selected language." }, 400);
     }
+
+    const callType = process.env.STREAM_CALL_TYPE || LESSON_CALL_TYPE;
+    // The learner keeps a normal user role; their admin rights come from the
+    // call/team role above, so they stay a regular member elsewhere.
     await session.stream.upsertUsers([session.user]);
+
     const callId = crypto.randomUUID();
-    const callType = process.env.STREAM_CALL_TYPE || "default";
-    await session.stream.video.call(callType, callId).getOrCreate({
+    const call = session.stream.video.call(callType, callId);
+    await call.getOrCreate({
       data: {
         created_by_id: session.user.id,
-        members: [{ user_id: session.user.id }],
-        custom: { lesson_id: lesson.id, language: lesson.languageCode, lesson_title: lesson.title },
+        // The teacher joins later as a member so it can publish into the room.
+        members: [{ user_id: session.user.id, role: adminRole(callType) }, { user_id: AGENT_USER_ID, role: adminRole(callType) }],
+        // The Vision Agent reads this on join — see vision-agent/call_data.py.
+        custom: buildLessonCallData(lesson),
         settings_override: { video: { enabled: false, camera_default_on: false }, audio: { default_device: "speaker", mic_default_on: false } },
       },
       video: false,
     });
+
+    // audio_room starts in backstage; going live is what admits the teacher and
+    // lets both sides publish. Only an admin (the learner) can do this.
+    try {
+      await call.goLive();
+    } catch {
+      // A call type without backstage is already live — nothing to do.
+    }
+
     return jsonResponse({ callId, callType });
   } catch {
     return jsonResponse({ error: "Could not create the audio lesson. Please try again." }, 503);

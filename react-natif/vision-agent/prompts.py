@@ -54,6 +54,14 @@ word or phrase of the lesson. Keep it to two short sentences.
 """
 
 
+def target_language(custom: Mapping[str, Any]) -> str:
+    """The language being taught, preferring the name the app already resolved."""
+    named = str(custom.get("language_name") or "").strip()
+    if named:
+        return named
+    return language_name(str(custom.get("language") or custom.get("language_code") or ""))
+
+
 def language_name(code: str | None, fallback: str = "the target language") -> str:
     """Map a language code (``es``, ``fr``…) to its English name."""
     if not code:
@@ -90,9 +98,7 @@ def lesson_block(custom: Mapping[str, Any]) -> str:
     Every field is optional: the agent stays usable even when the app only
     sends ``language``/``lesson_title``.
     """
-    target_language = language_name(
-        str(custom.get("language") or custom.get("language_code") or "")
-    )
+    taught = target_language(custom)
     lines: list[str] = []
 
     title = str(custom.get("lesson_title") or "").strip()
@@ -103,7 +109,7 @@ def lesson_block(custom: Mapping[str, Any]) -> str:
     subtitle = str(custom.get("lesson_subtitle") or "").strip()
     level = str(custom.get("level") or custom.get("lesson_level") or "").strip()
 
-    lines.append(f"- Target language: {target_language}")
+    lines.append(f"- Target language: {taught}")
     if title:
         lines.append(f"- Lesson: {title}" + (f" ({level})" if level else ""))
     if subtitle:
@@ -126,6 +132,8 @@ def lesson_block(custom: Mapping[str, Any]) -> str:
         role = str(teacher.get("role") or "").strip()
         scenario = str(teacher.get("scenario") or "").strip()
         persona = str(teacher.get("personaName") or "").strip()
+        # The lesson's own teacher brief, written for this exact lesson.
+        brief = str(teacher.get("systemPrompt") or "").strip()
         if persona:
             lines.append(f"- Your name with this student: {persona}")
         if role:
@@ -135,6 +143,8 @@ def lesson_block(custom: Mapping[str, Any]) -> str:
         tips = _as_text_list(teacher.get("coachingTips"))
         if tips:
             lines.append("- Coaching notes: " + "; ".join(tips))
+        if brief:
+            lines.append(f"- Lesson brief: {brief}")
 
     if len(lines) == 1:
         lines.append(
@@ -150,15 +160,13 @@ def build_instructions(
 ) -> str:
     """Build the full system prompt for one lesson."""
     data: Mapping[str, Any] = custom or {}
-    target_language = language_name(
-        str(data.get("language") or data.get("language_code") or "")
-    )
+    taught = target_language(data)
     teacher = str(
         data.get("teacher_language") or teacher_language or DEFAULT_TEACHER_LANGUAGE
     ).strip()
 
     return BASE_INSTRUCTIONS.format(
-        target_language=target_language,
+        target_language=taught,
         teacher_language=teacher,
         lesson_block=lesson_block(data),
     )
@@ -172,10 +180,7 @@ def build_kickoff(custom: Mapping[str, Any] | None = None) -> str:
     if isinstance(teacher, Mapping):
         opening = str(teacher.get("openingLine") or "").strip()
 
-    target_language = language_name(
-        str(data.get("language") or data.get("language_code") or "")
-    )
-    kickoff = KICKOFF_TEMPLATE.format(target_language=target_language)
+    kickoff = KICKOFF_TEMPLATE.format(target_language=target_language(data))
     if opening:
         kickoff += (
             f" You may open with this line if it fits: {opening} "
