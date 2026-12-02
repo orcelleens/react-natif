@@ -11,14 +11,28 @@ Stream call as the learner and teaches the lesson the app attached to that call.
 
 ## Quick start
 
-Use the block for your shell. The only difference is where the virtualenv puts
-its executables: `bin/` on macOS/Linux, `Scripts\` on Windows.
-
-**macOS / Linux (bash, zsh)**
+**`uv` is the simplest path and the same command on every OS** — it manages the
+virtualenv for you, so there is no `bin/` vs `Scripts\` difference and no manual
+`pip install`. The repo ships a `uv.lock`.
 
 ```bash
 cd vision-agent
-cp .env.example .env                  # git-ignored
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+# fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
+uv run agent.py serve --host 0.0.0.0 --port 8000
+```
+
+No `uv` yet? Install it once with `pip install uv` (or see
+<https://docs.astral.sh/uv/getting-started/installation/>).
+
+Only three values are required in `.env` — the two Stream credentials and one
+provider key. Everything else has a working default.
+
+### Without uv (plain venv)
+
+**macOS / Linux**
+
+```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
@@ -27,26 +41,20 @@ python3 -m venv .venv
 **Windows (PowerShell)**
 
 ```powershell
-cd vision-agent
-Copy-Item .env.example .env           # git-ignored
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
 ```
 
-Then fill in `STREAM_API_KEY`, `STREAM_API_SECRET` and `GEMINI_API_KEY` in
-`.env`. Only those three values are required — everything else has a working
-default.
-
 > **Windows gotchas**
-> - Use `.venv\Scripts\`, not `.venv/bin/` — `bin/` only exists on Unix.
-> - `&&` does not work in older PowerShell 5.1; run each line separately, or
->   use `;` / the `.venv\Scripts\Activate.ps1` activation script.
+> - Use `.venv\Scripts\`, not `.venv/bin/` — `bin/` only exists on macOS/Linux.
+>   This is why `uv run` above is recommended.
+> - `&&` does not work in older PowerShell 5.1; run each line separately.
 > - If `.venv\Scripts\pip.exe` is missing, re-run `python -m venv .venv`; add
->   `--upgrade-deps` to refresh pip/setuptools at the same time.
-> - Run the commands from `react-natif\vision-agent`, the folder that holds
->   `agent.py` and `.env`. Running them from the repo root fails the same way.
-> - If PowerShell blocks the activation script, run
+>   `--upgrade-deps` to refresh pip at the same time.
+> - Run the commands from `react-natif\vision-agent`, the folder holding
+>   `agent.py` and `.env`.
+> - If PowerShell blocks activation, run
 >   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
 ## Picking the model
@@ -90,23 +98,18 @@ teacher's system prompt, so one deployment serves every language and lesson.
 
 ## Setup and run
 
-Already covered in [Quick start](#quick-start): create `.env`, install into
-`.venv`, then run `agent.py serve`.
+Already covered in [Quick start](#quick-start). In short:
+
+```bash
+uv run agent.py serve --host 0.0.0.0 --port 8000   # HTTP server for the app
+uv run agent.py run --call-id <call id> --no-demo  # join one call by hand
+```
 
 Values already exported in your shell win over `.env`, so a deployment can
 inject secrets without touching disk. `.env` itself is git-ignored.
 
-```bash
-# macOS / Linux
-.venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
-.venv/bin/python agent.py run --call-id <call id> --no-demo
-```
-
-```powershell
-# Windows (PowerShell)
-.venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
-.venv\Scripts\python agent.py run --call-id <call id> --no-demo
-```
+If you change dependencies in `pyproject.toml`, refresh the lock with
+`uv lock` and commit `uv.lock`.
 
 Open <http://127.0.0.1:8000/docs> for the generated API docs.
 
@@ -157,8 +160,7 @@ service also works on call types without backstage.
 ## Tests
 
 ```bash
-.venv/bin/pytest              # macOS / Linux
-.venv\Scripts\pytest           # Windows
+uv run pytest        # any OS
 ```
 
 Covers prompt building and call-data parsing only — no network, no credentials.
