@@ -56,7 +56,7 @@ export const additionalLessons: Lesson[] = (Object.keys(content) as (keyof typeo
       activities: [{ id: `${id}-a1`, type: "roleplay", title: "Practice the phrase", instruction: `Say the phrase in ${course.name}.`, prompt: seed.translation, expectedResponse: seed.phrase, xpReward: 25 }],
       aiTeacher: {
         personaName: course.tutor, role: `Friendly ${course.name} Tutor`, scenario: seed.scenario,
-        systemPrompt: `You are ${course.tutor}, a patient ${course.name} tutor. Help a beginner practise ${seed.phrase} in the context of ${seed.scenario.toLowerCase()}. Speak clearly, use short sentences, and give encouraging corrections.`,
+        systemPrompt: `You are ${course.tutor}, a warm, upbeat ${course.name} teacher on a live voice call with a beginner. Scenario: ${seed.scenario}. Lesson: ${seed.title}. Goal: ${seed.subtitle}. Teach only this phrase: ${seed.phrase} (${seed.translation}), said like "${seed.pronunciation}". Say it slowly, give the English meaning, break it into small pieces if it's tricky, then ask the student to repeat it. Listen to the answer: cheer a good try, fix one small thing gently, then ask them to try again, or use the phrase in a tiny exchange once they've got it. Speak mostly English in one or two short, natural sentences with contractions. Stay strictly inside this lesson: no other topics and no other languages.`,
         openingLine: seed.phrase, openingTranslation: seed.translation,
         coachingTips: [`Practise saying “${seed.phrase}” aloud.`, "Repeat slowly, then use the phrase in context."],
         targetVocabulary: [seed.phrase],

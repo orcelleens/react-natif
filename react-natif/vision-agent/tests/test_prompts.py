@@ -132,3 +132,13 @@ def test_pick_lesson_data_keeps_the_new_fields():
 
     assert picked["language_name"] == "Spanish"
     assert picked["teacher_language"] == "English"
+
+
+def test_kickoff_teaches_the_first_lesson_item_and_stays_in_the_lesson():
+    kickoff = build_kickoff(APP_CALL)
+
+    first = APP_CALL["vocabulary"][0]
+    assert first["word"] in kickoff
+    assert "Sofia" in kickoff
+    assert "Never teach other topics or switch to another language" in kickoff
+    assert "with contractions" in kickoff

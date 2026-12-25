@@ -1,3 +1,4 @@
+import { getLanguageByCode } from "@/data/languages";
 import type { LanguageCode, Lesson } from "@/types/learning";
 
 /** Additional beginner lessons for the existing Spanish, French and Japanese units. */
@@ -24,6 +25,20 @@ type LessonSeed = {
   phrases: [PhraseSeed, PhraseSeed];
   coachingTips: [string, string];
 };
+
+type TeacherBriefInput = {
+  tutor: string;
+  languageName: string;
+  title: string;
+  goal: string;
+  scenario: string;
+  items: string[];
+};
+
+/** The per-lesson brief the Vision Agent reads: warm, lesson-only, and one small step at a time. */
+function teacherBrief({ tutor, languageName, title, goal, scenario, items }: TeacherBriefInput) {
+  return `You are ${tutor}, a warm, upbeat ${languageName} teacher on a live voice call with a beginner. Scenario: ${scenario}. Lesson: ${title}. Goal: ${goal}. Teach only these, one at a time and in this order: ${items.join(", ")}. For each new ${languageName} word or phrase, say it slowly, give the English meaning, use it in one tiny example, then ask the student to repeat it. Listen to the answer: cheer a good try, fix one small thing gently, then ask them to try again, or move on once they've got it. Speak mostly English in one or two short, natural sentences with contractions. Stay strictly inside this lesson: no other topics and no other languages.`;
+}
 
 const lessonSeeds: LessonSeed[] = [
   {
@@ -161,7 +176,14 @@ export const expandedLessons: Lesson[] = lessonSeeds.map((seed): Lesson => ({
     personaName: seed.tutor,
     role: seed.role,
     scenario: seed.scenario,
-    systemPrompt: `You are ${seed.tutor}, a patient tutor. Help a beginner practise in this scenario: ${seed.scenario}. Use short, encouraging responses and model these phrases: ${seed.phrases.map((phrase) => phrase.text).join(" ")}`,
+    systemPrompt: teacherBrief({
+      tutor: seed.tutor,
+      languageName: getLanguageByCode(seed.languageCode)?.name ?? "the target language",
+      title: seed.title,
+      goal: seed.goal,
+      scenario: seed.scenario,
+      items: seed.phrases.map((phrase) => `${phrase.text} (${phrase.translation})`),
+    }),
     openingLine: seed.openingLine,
     openingTranslation: seed.openingTranslation,
     coachingTips: seed.coachingTips,
