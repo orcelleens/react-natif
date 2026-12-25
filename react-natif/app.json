@@ -47,6 +47,7 @@
         }
       ],
       "expo-font",
+      "./plugins/with-no-user-script-sandboxing",
       "expo-secure-store",
       ["@clerk/expo", { "appleSignIn": false }],
       "@stream-io/video-react-native-sdk",
