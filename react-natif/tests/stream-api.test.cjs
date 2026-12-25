@@ -54,7 +54,8 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.equal(callData.data.members[0].role, 'admin');
   // The teacher is added as a member so it can publish into the room.
   assert.equal(callData.data.members[1].user_id, 'ai-teacher');
-  assert.deepEqual(callData.data.settings_override.video, { enabled: false, camera_default_on: false });
+  assert.equal(callData.video, false);
+  assert.equal(callData.data.settings_override.video, undefined);
   assert.equal(callData.data.settings_override.audio.mic_default_on, false);
   assert.equal(callData.data.custom.lesson_id, 'es-u1-l1');
   assert.equal(callData.data.custom.language, 'es');

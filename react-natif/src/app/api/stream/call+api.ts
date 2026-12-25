@@ -35,7 +35,9 @@ export async function POST(request: Request) {
         members: [{ user_id: session.user.id, role: ADMIN_ROLE }, { user_id: AGENT_USER_ID, role: ADMIN_ROLE }],
         // The Vision Agent reads this on join — see vision-agent/call_data.py.
         custom: buildLessonCallData(lesson),
-        settings_override: { video: { enabled: false, camera_default_on: false }, audio: { default_device: "speaker", mic_default_on: false } },
+        // Audio only: the call is created with video: false and the app never publishes a camera.
+        // Don't send a video override: Stream rejects it unless it also has a target_resolution.
+        settings_override: { audio: { default_device: "speaker", mic_default_on: false } },
       },
       video: false,
     });
