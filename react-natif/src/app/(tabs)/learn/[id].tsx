@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUser } from "@clerk/expo";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -18,6 +19,7 @@ const FADE_STEPS = [0.1, 0.25, 0.4, 0.55, 0.7, 0.82, 0.92, 1];
 export default function AudioLesson() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const selectedLanguage = useLearningStore((state) => state.selectedLanguage);
+  const { user } = useUser();
   const streakDays = useLearningStore((state) => state.streakDays);
   const tabBarHeight = useBottomTabBarHeight();
   const { width, height } = useWindowDimensions();
@@ -59,6 +61,7 @@ export default function AudioLesson() {
     connected: "AI teacher connected",
     failed: "AI teacher unavailable",
   }[agent.status];
+  const displayName = audio.userName || user?.fullName || user?.username || "Learner";
   const sceneHeight = Math.min((width - 16) * 1.16, height * 0.52, 480);
   // The scene photo runs behind the controls and fades into the white page.
   const backgroundHeight = sceneHeight + 150;
@@ -99,7 +102,13 @@ export default function AudioLesson() {
               ))}
             </View>
             <View className="audio-stage__scene" style={{ height: sceneHeight }}>
-              <Image source={images.teacherPortrait} className="audio-stage__portrait" style={styles.portraitImage} resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
+              <View className="audio-stage__portrait" accessibilityLabel={`${displayName}, ${audio.muted ? "microphone muted" : "microphone on"}`}>
+                <Image source={images.teacherPortrait} style={styles.portraitImage} resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
+                <View className="audio-stage__name">
+                  <Text className="audio-stage__name-text" numberOfLines={1}>{displayName}</Text>
+                  <AppIcon ios={audio.muted ? "mic.slash.fill" : "mic.fill"} material={audio.muted ? "mic_off" : "mic"} size={12} color="#FFFFFF" />
+                </View>
+              </View>
               <View className="audio-stage__lesson">
                 <Text className="audio-stage__lesson-title" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
                 <Text className="audio-stage__lesson-teacher" numberOfLines={1}>{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
@@ -202,7 +211,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   // React Native Web otherwise overrides sizing classes with intrinsic asset dimensions.
   bubbleTail: { transform: [{ rotate: "45deg" }] },
-  portraitImage: { width: 96, height: 148 },
+  portraitImage: { width: "100%", height: "100%" },
   sheetSafeArea: { flexShrink: 1 },
   content: { paddingBottom: 24 },
   detailsContent: { paddingBottom: 16 },
