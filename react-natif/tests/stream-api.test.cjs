@@ -61,7 +61,7 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.equal(callData.data.custom.language, 'es');
   // The whole lesson travels with the call so the teacher can read it on join.
   assert.equal(callData.data.custom.language_name, 'Spanish');
-  assert.equal(callData.data.custom.teacher_language, 'English');
+  assert.equal(callData.data.custom.teacher_language, 'French');
   assert.ok(callData.data.custom.goals.length > 0);
   assert.ok(callData.data.custom.vocabulary[0].word);
   assert.ok(callData.data.custom.vocabulary[0].translation);

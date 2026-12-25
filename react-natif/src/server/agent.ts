@@ -36,8 +36,8 @@ export function buildLessonCallData(lesson: Lesson) {
     lesson_id: lesson.id,
     language: lesson.languageCode,
     language_name: language?.name ?? lesson.languageCode,
-    // The teacher always speaks English; the language above is what it teaches.
-    teacher_language: "English",
+    // The teacher always speaks French; the language above is what it teaches.
+    teacher_language: "French",
     lesson_title: lesson.title,
     lesson_subtitle: lesson.subtitle,
     level: lesson.level,
