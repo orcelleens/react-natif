@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useUser } from "@clerk/expo";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -13,11 +12,13 @@ import { useAudioLesson } from "@/hooks/useAudioLesson";
 import { useTeacherAgent } from "@/hooks/useTeacherAgent";
 import { useLearningStore } from "@/store/learningStore";
 
+const FADE_STEPS = [0.1, 0.25, 0.4, 0.55, 0.7, 0.82, 0.92, 1];
+
 /** Audio-only Stream session using the selected lesson. */
 export default function AudioLesson() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user } = useUser();
   const selectedLanguage = useLearningStore((state) => state.selectedLanguage);
+  const streakDays = useLearningStore((state) => state.streakDays);
   const tabBarHeight = useBottomTabBarHeight();
   const { width, height } = useWindowDimensions();
   const [subtitles, setSubtitles] = useState(true);
@@ -58,36 +59,58 @@ export default function AudioLesson() {
     connected: "AI teacher connected",
     failed: "AI teacher unavailable",
   }[agent.status];
-  const displayName = audio.userName || user?.fullName || user?.username || "Learner";
-  const sceneHeight = Math.min((width - 24) * 1.16, height * 0.46, 480);
+  const sceneHeight = Math.min((width - 16) * 1.16, height * 0.52, 480);
+  // The scene photo runs behind the controls and fades into the white page.
+  const backgroundHeight = sceneHeight + 150;
+  const statusDot = audio.status === "joined" ? "audio-header__dot--live" : audio.status === "error" ? "audio-header__dot--failed" : "";
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safeArea}>
       <View className="flex-1" style={{ paddingBottom: tabBarHeight }}>
         <View className="audio-header">
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to lessons" onPress={closeLesson} className="mr-5 p-1">
+          <Pressable accessibilityRole="button" accessibilityLabel="Back to lessons" onPress={closeLesson} className="mr-4 p-1">
             <AppIcon ios="chevron.left" material="arrow_back_ios" size={24} />
           </Pressable>
           <View className="flex-1">
             <Text className="audio-header__title">AI Teacher</Text>
-            <Text className="audio-header__lesson" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
-            <Text className="audio-header__status" accessibilityLiveRegion="polite">● {statusText}</Text>
-            <Text className={`audio-header__status ${agent.status === "failed" ? "audio-header__status--failed" : ""}`} accessibilityLiveRegion="polite">◆ {agentText}</Text>
-            <Text className="audio-header__lesson" numberOfLines={1}>{displayName}{audio.status === "joined" ? ` · ${audio.participantCount} in call` : ""}</Text>
+            <View className="audio-header__status" accessibilityLiveRegion="polite">
+              <View className={`audio-header__dot ${statusDot}`} />
+              <Text className="audio-header__status-text">{statusText}</Text>
+            </View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="View lesson details" onPress={() => setShowDetails(true)} className="audio-header__button">
-            <Text className="audio-header__lesson">Lesson</Text>
-          </Pressable>
+          <View className="audio-header__actions">
+            <Pressable accessibilityRole="button" accessibilityLabel="View lesson details" onPress={() => setShowDetails(true)} className="audio-header__pill">
+              <AppIcon ios="book.fill" material="menu_book" size={20} />
+            </Pressable>
+            <View className="audio-header__pill" accessibilityLabel={`${streakDays} day streak`}>
+              <Text className="audio-header__count">{streakDays}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Notifications" className="audio-header__pill">
+              <AppIcon ios="bell.fill" material="notifications" size={20} />
+            </Pressable>
+          </View>
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View className="audio-stage">
+            <Image source={images.audioTeacherScene} className="audio-stage__background" style={{ width: "100%", height: backgroundHeight }} resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
+            <View className="audio-stage__fade" style={{ top: backgroundHeight - 120, height: 120, pointerEvents: "none" }}>
+              {FADE_STEPS.map((opacity) => (
+                <View key={opacity} className="flex-1" style={{ backgroundColor: `rgba(255,255,255,${opacity})` }} />
+              ))}
+            </View>
             <View className="audio-stage__scene" style={{ height: sceneHeight }}>
-              <Image source={images.audioTeacherScene} className="audio-stage__background" style={styles.sceneImage} resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
               <Image source={images.teacherPortrait} className="audio-stage__portrait" style={styles.portraitImage} resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
+              <View className="audio-stage__lesson">
+                <Text className="audio-stage__lesson-title" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
+                <Text className="audio-stage__lesson-teacher" numberOfLines={1}>{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
+              </View>
               <View className="audio-bubble" accessibilityLiveRegion="polite">
-                <Text className="audio-bubble__name">{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
-                <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
-                {subtitles ? <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text> : null}
+                <View className="audio-bubble__body">
+                  <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
+                  {subtitles ? <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text> : null}
+                </View>
+                <AppIcon ios="speaker.wave.2.fill" material="volume_up" size={30} color="#5B3BF6" />
+                <View className="audio-bubble__tail" style={styles.bubbleTail} />
               </View>
             </View>
             <View className="audio-stage__bottom">
@@ -99,6 +122,7 @@ export default function AudioLesson() {
               {audio.error ? <Text className="audio-session__error" accessibilityLiveRegion="polite">{audio.error}</Text> : null}
               <Text className="audio-session__note">
                 Audio call only · {agentText}
+                {audio.status === "joined" ? ` · ${audio.participantCount} in call` : ""}
                 {agent.error ? ` · ${agent.error}` : ""}
               </Text>
               {agent.status === "failed" && audio.status === "joined" ? (
@@ -157,9 +181,9 @@ export default function AudioLesson() {
                 <Text className="audio-details__heading mt-4">Useful phrases</Text>
                 {lesson.phrases.map((phrase) => (
                   <View key={phrase.id} className="mt-2">
-                    <Text className="audio-bubble__text">{phrase.text}</Text>
-                    <Text className="audio-bubble__translation">{phrase.translation}</Text>
-                    {phrase.pronunciation ? <Text className="audio-bubble__translation">{phrase.pronunciation}</Text> : null}
+                    <Text className="audio-details__heading">{phrase.text}</Text>
+                    <Text className="audio-details__body mt-0">{phrase.translation}</Text>
+                    {phrase.pronunciation ? <Text className="audio-details__body mt-0">{phrase.pronunciation}</Text> : null}
                   </View>
                 ))}
                 <Text className="audio-details__heading mt-4">Teacher context</Text>
@@ -177,7 +201,7 @@ export default function AudioLesson() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   // React Native Web otherwise overrides sizing classes with intrinsic asset dimensions.
-  sceneImage: { width: "100%", height: "100%" },
+  bubbleTail: { transform: [{ rotate: "45deg" }] },
   portraitImage: { width: 96, height: 148 },
   sheetSafeArea: { flexShrink: 1 },
   content: { paddingBottom: 24 },

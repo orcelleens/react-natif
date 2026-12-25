@@ -120,6 +120,7 @@ export const materialIcons = {
   bookmark_border: require("../../assets/icons/bookmark_border.png"),
   auto_awesome: require("../../assets/icons/auto_awesome.png"),
   chevron_right: require("../../assets/icons/chevron_right.png"),
+  volume_up: require("../../assets/icons/volume_up.png"),
 } as const satisfies Record<string, ImageSourcePropType>;
 
 export type MaterialIconName = keyof typeof materialIcons;
