@@ -124,7 +124,7 @@ learner joins the call            useAudioLesson → status "joined"
         │
         ├── POST /api/agent-session {action:"start", callId}
         │      · Clerk-authenticated, caller must be a call member
-        │      · grants ai-teacher "audio_room-admin" + send-audio
+        │      · grants ai-teacher "admin" + send-audio
         │      · proxies to POST {VISION_AGENT_URL}/calls/{callId}/sessions
         │      · returns { sessionId }
         │

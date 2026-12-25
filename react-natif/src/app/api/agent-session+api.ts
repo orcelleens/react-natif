@@ -1,5 +1,5 @@
 import { authenticateStreamRequest, jsonResponse } from "@/server/stream";
-import { AGENT_USER_ID, AGENT_USER_NAME, LESSON_CALL_TYPE, adminRole, agentServerUrl } from "@/server/agent";
+import { AGENT_USER_ID, AGENT_USER_NAME, ADMIN_ROLE, LESSON_CALL_TYPE, agentServerUrl } from "@/server/agent";
 
 /**
  * Start or stop the Vision Agent for a lesson call.
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     // Creating the user first keeps the member upsert valid on a fresh project.
     await session.stream.upsertUsers([{ id: AGENT_USER_ID, name: AGENT_USER_NAME }]);
     await call.updateCallMembers({
-      update_members: [{ user_id: AGENT_USER_ID, role: adminRole(callType) }],
+      update_members: [{ user_id: AGENT_USER_ID, role: ADMIN_ROLE }],
     });
     await call.updateUserPermissions({
       user_id: AGENT_USER_ID,

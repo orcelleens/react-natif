@@ -1,8 +1,9 @@
 import { getLessonById } from "@/data/lessons";
 import {
+  ADMIN_ROLE,
   AGENT_USER_ID,
+  AGENT_USER_NAME,
   LESSON_CALL_TYPE,
-  adminRole,
   buildLessonCallData,
 } from "@/server/agent";
 import { authenticateStreamRequest, jsonResponse } from "@/server/stream";
@@ -21,9 +22,9 @@ export async function POST(request: Request) {
     }
 
     const callType = process.env.STREAM_CALL_TYPE || LESSON_CALL_TYPE;
-    // The learner keeps a normal user role; their admin rights come from the
-    // call/team role above, so they stay a regular member elsewhere.
-    await session.stream.upsertUsers([session.user]);
+    // Call members must already exist, so create the teacher user alongside the learner.
+    // The learner keeps a normal app role; "admin" only applies inside this call.
+    await session.stream.upsertUsers([session.user, { id: AGENT_USER_ID, name: AGENT_USER_NAME }]);
 
     const callId = crypto.randomUUID();
     const call = session.stream.video.call(callType, callId);
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
       data: {
         created_by_id: session.user.id,
         // The teacher joins later as a member so it can publish into the room.
-        members: [{ user_id: session.user.id, role: adminRole(callType) }, { user_id: AGENT_USER_ID, role: adminRole(callType) }],
+        members: [{ user_id: session.user.id, role: ADMIN_ROLE }, { user_id: AGENT_USER_ID, role: ADMIN_ROLE }],
         // The Vision Agent reads this on join — see vision-agent/call_data.py.
         custom: buildLessonCallData(lesson),
         settings_override: { video: { enabled: false, camera_default_on: false }, audio: { default_device: "speaker", mic_default_on: false } },

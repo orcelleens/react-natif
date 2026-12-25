@@ -14,10 +14,8 @@ export const LESSON_CALL_TYPE = "audio_room";
 export const AGENT_USER_ID = process.env.AGENT_USER_ID || "ai-teacher";
 export const AGENT_USER_NAME = process.env.AGENT_USER_NAME || "Ms. Lingua";
 
-/** Team roles are prefixed with the call type in Stream's role names. */
-export function adminRole(callType: string = LESSON_CALL_TYPE) {
-  return `${callType}-admin`;
-}
+/** One of Stream's built-in call roles (user, moderator, host, admin, call_member). */
+export const ADMIN_ROLE = "admin";
 
 /**
  * The Vision Agent HTTP server. Read with an existing (non-public) name first

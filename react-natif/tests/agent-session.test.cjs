@@ -77,7 +77,7 @@ test('start proxies to the agent server and grants the teacher admin + send-audi
   assert.equal(agentUsers[0].id, 'ai-teacher');
   // audio_room admin role + explicit publish capability for the teacher.
   assert.equal(membershipUpdate.update_members[0].user_id, 'ai-teacher');
-  assert.equal(membershipUpdate.update_members[0].role, 'audio_room-admin');
+  assert.equal(membershipUpdate.update_members[0].role, 'admin');
   assert.deepEqual(permissions, { user_id: 'ai-teacher', grant_permissions: ['send-audio'] });
 
   assert.equal(requestedUrl, 'http://agent.test:9000/calls/call-1/sessions');

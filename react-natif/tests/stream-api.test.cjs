@@ -51,7 +51,7 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.equal(result.callId, callData.id);
   assert.equal(callData.data.created_by_id, 'clerk-verified');
   assert.equal(callData.data.members[0].user_id, 'clerk-verified');
-  assert.equal(callData.data.members[0].role, 'audio_room-admin');
+  assert.equal(callData.data.members[0].role, 'admin');
   // The teacher is added as a member so it can publish into the room.
   assert.equal(callData.data.members[1].user_id, 'ai-teacher');
   assert.deepEqual(callData.data.settings_override.video, { enabled: false, camera_default_on: false });
@@ -67,6 +67,8 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.ok(callData.data.custom.phrases[0].text);
   assert.equal(callData.data.custom.ai_teacher.personaName, 'Sofia');
   assert.ok(callData.data.custom.ai_teacher.systemPrompt);
+  // Members must exist before they are added, so the teacher user is upserted too.
+  assert.ok(upserted.some(user => user.id === callData.data.members[1].user_id));
   // audio_room starts in backstage; the room is taken live.
   assert.equal(liveCalls, 1);
 });

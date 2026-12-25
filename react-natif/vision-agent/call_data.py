@@ -78,7 +78,7 @@ async def ensure_can_publish_audio(
     In an ``audio_room`` the room starts in backstage and only admins and
     moderators may publish audio, so the teacher needs:
 
-    1. an admin member role (the app normally sets this; repeat it so a bare
+    1. the built-in ``admin`` call role (the app normally sets this; repeat it so a bare
        ``run --call-id`` works too),
     2. the explicit ``send-audio`` capability, and
     3. a live room — backstage blocks publishing for everyone.
@@ -88,13 +88,13 @@ async def ensure_can_publish_audio(
     """
     client = AsyncStream(api_key=api_key, api_secret=api_secret)
     room = client.video.call(call.call_type, call.id)
-    admin_role = f"{call.call_type}-admin"
+    admin_role = "admin"
 
     try:
         await room.update_call_members(
             update_members=[{"user_id": agent_user_id, "role": admin_role}]
         )
-    except Exception:  # noqa: BLE001 - role naming differs per call type
+    except Exception:  # noqa: BLE001 - the member may already have it
         logger.warning(
             "Could not add %s as %s on call %s", agent_user_id, admin_role, call.id
         )
