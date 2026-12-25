@@ -15,11 +15,12 @@ export interface AudioLessonState {
   /** Clerk token getter for the agent API route; null until the call exists. */
   getClerkToken: (() => Promise<string>) | null;
   start: () => void;
-  toggleMute: () => void;
+  /** Push-to-talk: true while the learner holds the talk button. */
+  setTalking: (talking: boolean) => void;
   end: () => void;
 }
 
 /** Web fallback: Stream's React Native WebRTC module requires a native build. */
 export function useAudioLesson(_lessonId: string, _language: string): AudioLessonState {
-  return { available: false, status: "error", muted: true, busy: false, error: "Audio lessons require the native development build.", userName: null, participantCount: 0, callId: null, callType: null, participantIds: [], getClerkToken: null, start: () => {}, toggleMute: () => {}, end: () => {} };
+  return { available: false, status: "error", muted: true, busy: false, error: "Audio lessons require the native development build.", userName: null, participantCount: 0, callId: null, callType: null, participantIds: [], getClerkToken: null, start: () => {}, setTalking: () => {}, end: () => {} };
 }

@@ -23,7 +23,6 @@ export default function AudioLesson() {
   const streakDays = useLearningStore((state) => state.streakDays);
   const tabBarHeight = useBottomTabBarHeight();
   const { width, height } = useWindowDimensions();
-  const [subtitles, setSubtitles] = useState(true);
   const [showDetails, setShowDetails] = useState(false);
   const lesson = getLessonById(id);
   const audio = useAudioLesson(id ?? "", selectedLanguage ?? "");
@@ -49,11 +48,13 @@ export default function AudioLesson() {
     idle: "Ready to start",
     loading: "Preparing audio…",
     connecting: "Connecting…",
-    joined: audio.muted ? "Joined · Microphone muted" : "Joined · Microphone on",
+    joined: audio.muted ? "Joined · Hold to talk" : "Joined · Listening to you…",
     reconnecting: "Reconnecting…",
     error: "Audio connection error",
     ended: "Call ended",
   }[audio.status];
+  const callActive = audio.status === "loading" || audio.status === "connecting" || audio.status === "joined" || audio.status === "reconnecting";
+  const canTalk = audio.status === "joined" && !audio.busy;
   const canStart = audio.available && (audio.status === "idle" || audio.status === "ended" || audio.status === "error");
   const agentText = {
     idle: "AI teacher waiting",
@@ -88,8 +89,8 @@ export default function AudioLesson() {
             <View className="audio-header__pill" accessibilityLabel={`${streakDays} day streak`}>
               <Text className="audio-header__count">{streakDays}</Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Notifications" className="audio-header__pill">
-              <AppIcon ios="bell.fill" material="notifications" size={20} />
+            <Pressable accessibilityRole="button" accessibilityLabel="End audio call" disabled={!callActive || audio.busy} accessibilityState={{ disabled: !callActive || audio.busy }} onPress={audio.end} className={`audio-header__pill audio-header__pill--end ${!callActive ? "opacity-40" : ""}`}>
+              <AppIcon ios="phone.down.fill" material="call_end" size={20} color="#FFFFFF" />
             </Pressable>
           </View>
         </View>
@@ -116,7 +117,7 @@ export default function AudioLesson() {
               <View className="audio-bubble" accessibilityLiveRegion="polite">
                 <View className="audio-bubble__body">
                   <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
-                  {subtitles ? <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text> : null}
+                  <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text>
                 </View>
                 <AppIcon ios="speaker.wave.2.fill" material="volume_up" size={30} color="#5B3BF6" />
                 <View className="audio-bubble__tail" style={styles.bubbleTail} />
@@ -139,25 +140,20 @@ export default function AudioLesson() {
                   <Text className="audio-session__start-text">Retry AI teacher</Text>
                 </Pressable>
               ) : null}
-              <View className="audio-controls">
-                <View className="audio-controls__item">
-                  <Pressable disabled={audio.status !== "joined" || audio.busy} accessibilityRole="button" accessibilityLabel={audio.muted ? "Unmute microphone" : "Mute microphone"} accessibilityState={{ disabled: audio.status !== "joined" || audio.busy }} onPress={audio.toggleMute} className={`audio-controls__circle ${audio.status !== "joined" ? "opacity-60" : ""}`}>
-                    <AppIcon ios={audio.muted ? "mic.slash.fill" : "mic.fill"} material={audio.muted ? "mic_off" : "mic"} size={25} color="#0D132B" />
-                  </Pressable>
-                  <Text className="audio-controls__label">{audio.status !== "joined" ? "Mic unavailable" : audio.muted ? "Muted" : "Mic on"}</Text>
-                </View>
-                <View className="audio-controls__item">
-                  <Pressable accessibilityRole="switch" accessibilityLabel="Show lesson translation" accessibilityState={{ checked: subtitles }} onPress={() => setSubtitles((visible) => !visible)} className="audio-controls__circle">
-                    <AppIcon ios="captions.bubble" material="subtitles" size={25} color={subtitles ? "#5B3BF6" : "#0D132B"} />
-                  </Pressable>
-                  <Text className="audio-controls__label">Translation {subtitles ? "on" : "off"}</Text>
-                </View>
-                <View className="audio-controls__item">
-                  <Pressable accessibilityRole="button" accessibilityLabel="End audio call" disabled={audio.busy} accessibilityState={{ disabled: audio.busy }} onPress={audio.end} className="audio-controls__end">
-                    <AppIcon ios="phone.down.fill" material="call_end" size={27} color="#FFFFFF" />
-                  </Pressable>
-                  <Text className="audio-controls__label">End call</Text>
-                </View>
+              <View className="audio-talk">
+                <Pressable
+                  disabled={!canTalk}
+                  accessibilityRole="button"
+                  accessibilityLabel="Hold to talk"
+                  accessibilityHint="Press and hold to speak to your teacher. Release when you finish."
+                  accessibilityState={{ disabled: !canTalk, selected: !audio.muted }}
+                  onPressIn={() => audio.setTalking(true)}
+                  onPressOut={() => audio.setTalking(false)}
+                  className={`audio-talk__button ${!audio.muted ? "audio-talk__button--active" : ""} ${!canTalk ? "opacity-60" : ""}`}
+                >
+                  <AppIcon ios="mic.fill" material="mic" size={38} color="#FFFFFF" />
+                </Pressable>
+                <Text className="audio-talk__label">{!canTalk ? "Start the call to talk" : audio.muted ? "Hold to talk" : "Listening… release to send"}</Text>
               </View>
               <View className="audio-feedback" accessibilityLabel="Feedback is not yet available">
                 {(["Speaking", "Pronunciation", "Grammar"] as const).map((category, index) => (

@@ -41,7 +41,7 @@ Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
     '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
-    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, toggleMute() {}, end() {} }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, setTalking() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { push: href => { pushed = href; }, replace: () => {} }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },

@@ -29,7 +29,7 @@ Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
     '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
-    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, toggleMute() {}, end() {} }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, setTalking() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { replace: href => { destination = href; } }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
@@ -64,7 +64,10 @@ test('audio lesson displays the selected lesson and its teacher context', () => 
   assert.match(html, /Ready to start/);
   // The idle agent state is surfaced next to the call status.
   assert.match(html, /AI teacher waiting/);
-  assert.match(html, /Unmute microphone/);
+  assert.match(html, /Hold to talk/);
+  assert.match(html, /Start the call to talk/);
+  assert.match(html, /End audio call/);
+  assert.doesNotMatch(html, /Show lesson translation|Translation (on|off)/);
   assert.match(html, /disabled=""/);
 });
 

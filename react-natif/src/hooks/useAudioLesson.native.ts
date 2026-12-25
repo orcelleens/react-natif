@@ -10,6 +10,9 @@ interface Session {
   cancelled: boolean;
   joining: boolean;
   call?: Call;
+  /** True while the talk button is held. */
+  talking: boolean;
+  micReady: boolean;
   callId: string | null;
   callType: string | null;
   abort: AbortController;
@@ -18,6 +21,13 @@ interface Session {
 
 async function leaveCall(call: Call) {
   if (call.state.callingState !== CallingState.LEFT) await call.leave();
+}
+
+/** Open or close the microphone track without renegotiating the call, so talking starts instantly. */
+function applyTalking(session: Session, talking: boolean) {
+  const microphone = session.call?.microphone.state;
+  const tracks = [microphone?.mediaStream, microphone?.rootMediaStream].flatMap((stream) => stream?.getAudioTracks() ?? []);
+  tracks.forEach((track) => { track.enabled = talking; });
 }
 
 /** The screen owns its call, including cancellation while a join is in flight. */
@@ -60,7 +70,7 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
 
   const start = useCallback(() => {
     if (session.current && !session.current.cancelled) return;
-    const active: Session = { cancelled: false, joining: false, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
+    const active: Session = { cancelled: false, joining: false, talking: false, micReady: false, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
     session.current = active;
     setStatus("loading"); setBusy(false); setError(null); setMuted(true); setParticipantCount(0); setParticipantIds([]); setCallId(null); setCallType(null);
     const previousOperation = operation.current;
@@ -88,7 +98,8 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
           else if (state === CallingState.LEFT) { dispose(active); setParticipantCount(0); setParticipantIds([]); setStatus("ended"); }
         });
         active.unsubscribe.push(() => calling.unsubscribe());
-        const microphone = call.microphone.state.status$.subscribe((value) => { if (!active.cancelled) setMuted(value !== "enabled"); });
+        // Push-to-talk: the mic stays enabled for the whole call, but its track only carries sound while the button is held.
+        const microphone = call.microphone.state.mediaStream$.subscribe(() => applyTalking(active, active.talking));
         active.unsubscribe.push(() => microphone.unsubscribe());
         const participants = call.state.participants$.subscribe((value) => {
           if (active.cancelled) return;
@@ -101,6 +112,13 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
         try { await call.join(); } finally { active.joining = false; }
         if (active.cancelled) { await leaveCall(call).catch(() => {}); return; }
         setStatus("joined");
+        try {
+          await call.microphone.enable();
+          applyTalking(active, false);
+          active.micReady = true;
+        } catch {
+          if (!active.cancelled) setError("Could not open the microphone. Check microphone permission and try again.");
+        }
       } catch (err) {
         if (active.cancelled) {
           if (active.call && !active.joining) await leaveCall(active.call).catch(() => {});
@@ -115,12 +133,13 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
     void task.finally(() => { if (operation.current === task) operation.current = null; });
   }, [connect, dispose, language, lessonId]);
 
-  const toggleMute = useCallback(() => {
+  const setTalking = useCallback((talking: boolean) => {
     const active = session.current;
-    if (!active?.call || active.cancelled || busy || status !== "joined") return;
-    setBusy(true); setError(null);
-    void active.call.microphone.toggle().catch(() => { if (!active.cancelled) setError("Could not change the microphone. Check microphone permission and try again."); }).finally(() => { if (!active.cancelled) setBusy(false); });
-  }, [busy, status]);
+    if (!active?.call || active.cancelled || !active.micReady || status !== "joined") return;
+    active.talking = talking;
+    applyTalking(active, talking);
+    setMuted(!talking);
+  }, [status]);
 
   const end = useCallback(() => {
     const active = session.current;
@@ -131,5 +150,5 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
     void active.call.endCall().then(() => { if (!active.cancelled) { dispose(active); setStatus("ended"); setError(null); } }).catch(() => { if (!active.cancelled) setError("Could not end the call. Please try again."); }).finally(() => { if (session.current === active) setBusy(false); });
   }, [dispose]);
 
-  return { available: true, status, muted, busy, error, userName, participantCount, callId, callType, participantIds, getClerkToken, start, toggleMute, end };
+  return { available: true, status, muted, busy, error, userName, participantCount, callId, callType, participantIds, getClerkToken, start, setTalking, end };
 }

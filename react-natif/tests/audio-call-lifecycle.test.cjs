@@ -17,11 +17,13 @@ const CallingState = { IDLE: 'idle', JOINED: 'joined', LEFT: 'left', OFFLINE: 'o
 let calls, requested, joinGate;
 const makeCall = () => {
   const state$ = new BehaviorSubject(CallingState.IDLE);
-  const mic$ = new BehaviorSubject('disabled');
+  const track = { enabled: true };
+  const stream = { getAudioTracks: () => [track] };
+  const mediaStream$ = new BehaviorSubject(stream);
   const participants$ = new BehaviorSubject([]);
   const call = {
     state: { callingState$: state$, participants$, get callingState() { return state$.value; } },
-    microphone: { state: { status$: mic$ }, toggle: async () => { mic$.next(mic$.value === 'enabled' ? 'disabled' : 'enabled'); } },
+    microphone: { track, enabled: 0, state: { mediaStream$, mediaStream: stream, rootMediaStream: stream }, enable: async () => { call.microphone.enabled++; } },
     join: async () => { if (joinGate) await joinGate; state$.next(CallingState.JOINED); participants$.next([{ userId: 'u1' }]); },
     leave: async () => { call.left++; state$.next(CallingState.LEFT); },
     endCall: async () => { call.ended++; },
@@ -47,17 +49,19 @@ const render = () => { index = 0; return useAudioLesson('es-u1-l1', 'es'); };
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const reset = () => { slots = []; index = 0; calls = []; requested = undefined; joinGate = undefined; };
 
-test('starts and joins selected lesson, toggles microphone and ends the call', async () => {
+test('starts and joins selected lesson, talks while the button is held and ends the call', async () => {
   reset(); let ui = render();
   ui.start();
   assert.equal(render().status, 'loading');
   await tick(); ui = render();
   assert.deepEqual(requested, { lessonId: 'es-u1-l1', language: 'es' });
   assert.equal(ui.status, 'joined'); assert.equal(ui.userName, 'Test Learner'); assert.equal(ui.muted, true); assert.equal(ui.participantCount, 1);
-  ui.toggleMute(); await tick(); ui = render();
-  assert.equal(ui.muted, false);
-  ui.toggleMute(); await tick(); ui = render();
-  assert.equal(ui.muted, true);
+  // The mic is opened once, then stays silent until the talk button is held.
+  assert.equal(calls[0].microphone.enabled, 1); assert.equal(calls[0].microphone.track.enabled, false);
+  ui.setTalking(true); ui = render();
+  assert.equal(ui.muted, false); assert.equal(calls[0].microphone.track.enabled, true);
+  ui.setTalking(false); ui = render();
+  assert.equal(ui.muted, true); assert.equal(calls[0].microphone.track.enabled, false); assert.equal(calls[0].microphone.enabled, 1);
   ui.end(); await tick(); ui = render();
   assert.equal(ui.status, 'ended'); assert.equal(calls[0].ended, 1); assert.equal(calls[0].left, 1);
   cleanup();
