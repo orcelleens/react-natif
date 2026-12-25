@@ -58,7 +58,7 @@ Module._load = function (request, parent, isMain) {
   return request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
 };
 const Learn = require('../src/app/(tabs)/learn/index.tsx').default;
-const Screen = require('../src/app/(tabs)/learn/[id].tsx').default;
+const Screen = require('../src/app/(tabs)/ai-teacher/[id].tsx').default;
 const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
 test('every language lists at least five lessons and every card opens its own ID', () => {
@@ -73,7 +73,7 @@ test('every language lists at least five lessons and every card opens its own ID
       assert.ok(handler, `missing card: ${item.id}`);
       pushed = undefined; active = undefined;
       handler[1]();
-      assert.deepEqual(pushed, { pathname: '/learn/[id]', params: { id: item.id } });
+      assert.deepEqual(pushed, { pathname: '/ai-teacher/[id]', params: { id: item.id } });
       assert.deepEqual(active, { language: language.code, id: item.id });
       const selectedMarkup = renderToStaticMarkup(React.createElement(Learn));
       assert.ok(selectedMarkup.includes(`data-lesson-image="${escapeHtml(item.title)}"`), `${item.id}: wrong Learn image`);

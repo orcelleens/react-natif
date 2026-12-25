@@ -47,7 +47,7 @@ require.extensions['.tsx'] = (module, filename) => {
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   module._compile(output, filename);
 };
-const Screen = require(path.join(__dirname, '../src/app/(tabs)/learn/[id].tsx')).default;
+const Screen = require(path.join(__dirname, '../src/app/(tabs)/ai-teacher/[id].tsx')).default;
 
 test('audio lesson displays the selected lesson and its teacher context', () => {
   selectedId = 'es-test'; selectedLanguage = 'es';

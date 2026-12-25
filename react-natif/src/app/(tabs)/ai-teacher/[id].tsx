@@ -110,7 +110,7 @@ export default function AudioLesson() {
                 </View>
               </View>
               <View className="audio-stage__lesson">
-                <Text className="audio-stage__lesson-title" numberOfLines={1}>{language?.name} · {lesson.title}</Text>
+                <Text className="audio-stage__lesson-title" numberOfLines={2}>{language?.name} · {lesson.title}</Text>
                 <Text className="audio-stage__lesson-teacher" numberOfLines={1}>{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
               </View>
               <View className="audio-bubble" accessibilityLiveRegion="polite">
