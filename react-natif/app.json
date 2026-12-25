@@ -48,7 +48,7 @@
       ],
       "expo-font",
       "expo-secure-store",
-      "@clerk/expo",
+      ["@clerk/expo", { "appleSignIn": false }],
       "@stream-io/video-react-native-sdk",
       [
         "@config-plugins/react-native-webrtc",
@@ -80,7 +80,8 @@
       }
     },
     "ios": {
-      "bundleIdentifier": "com.orcelleens.reactnatif"
+      "bundleIdentifier": "com.orcelleens.reactnatif",
+      "appleTeamId": "F96WU9AQMW"
     }
   }
 }
