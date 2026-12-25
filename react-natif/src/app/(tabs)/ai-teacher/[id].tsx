@@ -22,7 +22,7 @@ export default function AudioLesson() {
   const { user } = useUser();
   const streakDays = useLearningStore((state) => state.streakDays);
   const tabBarHeight = useBottomTabBarHeight();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const [showDetails, setShowDetails] = useState(false);
   const lesson = getLessonById(id);
   const audio = useAudioLesson(id ?? "", selectedLanguage ?? "");
@@ -63,9 +63,8 @@ export default function AudioLesson() {
     failed: "AI teacher unavailable",
   }[agent.status];
   const displayName = audio.userName || user?.fullName || user?.username || "Learner";
-  const sceneHeight = Math.min((width - 16) * 1.16, height * 0.52, 480);
-  // The scene photo runs behind the controls and fades into the white page.
-  const backgroundHeight = sceneHeight + 150;
+  // Small phones drop the (placeholder) feedback card so the talk button never leaves the screen.
+  const showFeedback = height >= 780;
   const statusDot = audio.status === "joined" ? "audio-header__dot--live" : audio.status === "error" ? "audio-header__dot--failed" : "";
 
   return (
@@ -94,15 +93,15 @@ export default function AudioLesson() {
             </Pressable>
           </View>
         </View>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View className="audio-stage">
-            <Image source={images.audioTeacherScene} className="audio-stage__background" style={{ width: "100%", height: backgroundHeight }} resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
-            <View className="audio-stage__fade" style={{ top: backgroundHeight - 120, height: 120, pointerEvents: "none" }}>
-              {FADE_STEPS.map((opacity) => (
-                <View key={opacity} className="flex-1" style={{ backgroundColor: `rgba(255,255,255,${opacity})` }} />
-              ))}
-            </View>
-            <View className="audio-stage__scene" style={{ height: sceneHeight }}>
+        <View className="audio-stage flex-1">
+          <Image source={images.audioTeacherScene} className="audio-stage__background" style={styles.background} resizeMode="cover" accessibilityLabel="Illustration of the fox teacher in a classroom" />
+          <View className="audio-stage__fade" style={styles.fade}>
+            {FADE_STEPS.map((opacity) => (
+              <View key={opacity} className="flex-1" style={{ backgroundColor: `rgba(255,255,255,${opacity})` }} />
+            ))}
+          </View>
+          <View className="flex-1">
+            <View className="audio-stage__scene flex-1">
               <View className="audio-stage__portrait" accessibilityLabel={`${displayName}, ${audio.muted ? "microphone muted" : "microphone on"}`}>
                 <Image source={images.teacherPortrait} style={styles.portraitImage} resizeMode="cover" accessibilityLabel="Portrait placeholder, not live video" />
                 <View className="audio-stage__name">
@@ -155,17 +154,17 @@ export default function AudioLesson() {
                 </Pressable>
                 <Text className="audio-talk__label">{!canTalk ? "Start the call to talk" : audio.muted ? "Hold to talk" : "Listening… release to send"}</Text>
               </View>
-              <View className="audio-feedback" accessibilityLabel="Feedback is not yet available">
+              {showFeedback ? <View className="audio-feedback" accessibilityLabel="Feedback is not yet available">
                 {(["Speaking", "Pronunciation", "Grammar"] as const).map((category, index) => (
                   <View key={category} className={`audio-feedback__item ${index < 2 ? "audio-feedback__divider" : ""}`}>
                     <Text className="audio-feedback__label">{category}</Text>
                     <Text className="audio-feedback__value">Not yet rated</Text>
                   </View>
                 ))}
-              </View>
+              </View> : null}
             </View>
           </View>
-        </ScrollView>
+        </View>
       </View>
 
       <Modal visible={showDetails} transparent animationType="slide" onRequestClose={() => setShowDetails(false)}>
@@ -209,6 +208,7 @@ const styles = StyleSheet.create({
   bubbleTail: { transform: [{ rotate: "45deg" }] },
   portraitImage: { width: "100%", height: "100%" },
   sheetSafeArea: { flexShrink: 1 },
-  content: { paddingBottom: 24 },
+  background: { height: "100%", width: "100%" },
+  fade: { bottom: 0, height: 330, pointerEvents: "none" },
   detailsContent: { paddingBottom: 16 },
 });

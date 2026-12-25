@@ -13,6 +13,8 @@ interface Session {
   /** True while the talk button is held. */
   talking: boolean;
   micReady: boolean;
+  /** Numbers the press/release events so the teacher can ignore late ones. */
+  talkSeq: number;
   callId: string | null;
   callType: string | null;
   abort: AbortController;
@@ -70,7 +72,7 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
 
   const start = useCallback(() => {
     if (session.current && !session.current.cancelled) return;
-    const active: Session = { cancelled: false, joining: false, talking: false, micReady: false, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
+    const active: Session = { cancelled: false, joining: false, talking: false, micReady: false, talkSeq: 0, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
     session.current = active;
     setStatus("loading"); setBusy(false); setError(null); setMuted(true); setParticipantCount(0); setParticipantIds([]); setCallId(null); setCallType(null);
     const previousOperation = operation.current;
@@ -136,9 +138,13 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
   const setTalking = useCallback((talking: boolean) => {
     const active = session.current;
     if (!active?.call || active.cancelled || !active.micReady || status !== "joined") return;
+    if (active.talking === talking) return;
     active.talking = talking;
     applyTalking(active, talking);
     setMuted(!talking);
+    // Tells the teacher to stop and listen (or to answer); it listens only while the button is held.
+    active.talkSeq += 1;
+    void active.call.sendCustomEvent({ type: "push_to_talk", state: talking ? "start" : "end", seq: active.talkSeq }).catch(() => {});
   }, [status]);
 
   const end = useCallback(() => {

@@ -546,7 +546,7 @@
 @utility audio-header__pill--end { @apply border-[#E8473F] bg-[#E8473F]; }
 @utility audio-header__count { @apply font-poppins-medium text-[17px] leading-6 text-lingua-text; }
 @utility audio-stage { @apply mx-2 overflow-hidden rounded-[24px] bg-white; }
-@utility audio-stage__background { @apply absolute left-0 right-0 top-0; }
+@utility audio-stage__background { @apply absolute bottom-0 left-0 right-0 top-0; }
 @utility audio-stage__fade { @apply absolute left-0 right-0; }
 @utility audio-stage__scene { @apply relative w-full; }
 @utility audio-stage__portrait { @apply absolute right-3 top-3 h-[148px] w-[96px] overflow-hidden rounded-[16px] border-2 border-white; }
@@ -555,17 +555,17 @@
 @utility audio-stage__lesson { @apply absolute left-3 top-3 max-w-[190px] rounded-[14px] bg-white/80 px-3 py-2; }
 @utility audio-stage__lesson-title { @apply font-poppins-semibold text-[13px] leading-5 text-lingua-text; }
 @utility audio-stage__lesson-teacher { @apply font-poppins text-[12px] leading-4 text-lingua-slate; }
-@utility audio-stage__bottom { @apply items-center px-4 pb-5; }
+@utility audio-stage__bottom { @apply items-center px-4 pb-3; }
 @utility audio-bubble { @apply absolute bottom-3 left-[60px] right-[44px] flex-row items-center rounded-[20px] bg-white px-5 py-4; }
 @utility audio-bubble__body { @apply flex-1; }
 @utility audio-bubble__tail { @apply absolute -bottom-2 right-8 h-5 w-5 bg-white; }
 @utility audio-bubble__text { @apply font-poppins-medium text-[18px] leading-7 text-lingua-text; }
 @utility audio-bubble__translation { @apply mt-1 font-poppins text-[14px] leading-5 text-lingua-slate; }
-@utility audio-talk { @apply mt-5 w-full items-center; }
+@utility audio-talk { @apply mt-2 w-full items-center; }
 @utility audio-talk__button { @apply h-[96px] w-[96px] items-center justify-center rounded-full border-[6px] border-transparent bg-lingua-purple; }
 @utility audio-talk__button--active { @apply border-[#CFC4FF] bg-lingua-deep-purple; }
 @utility audio-talk__label { @apply mt-3 text-center font-poppins-medium text-[14px] leading-5 text-lingua-slate; }
-@utility audio-feedback { @apply mt-5 w-full flex-row rounded-[20px] bg-white py-5; }
+@utility audio-feedback { @apply mt-3 w-full flex-row rounded-[20px] bg-white py-3; }
 @utility audio-feedback__item { @apply flex-1 items-center justify-center px-1; }
 @utility audio-feedback__divider { @apply border-r border-[#E3E5EC]; }
 @utility audio-feedback__label { @apply text-center font-poppins-medium text-[15px] leading-6 text-lingua-text; }

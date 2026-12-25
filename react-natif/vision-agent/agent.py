@@ -26,6 +26,7 @@ from audio import LearnerAudioFilter
 from call_data import ensure_can_publish_audio, read_lesson
 from config import AGENT_DIR, GEMINI, ConfigError, Settings, load_environment
 from prompts import build_instructions, build_kickoff
+from push_to_talk import PushToTalkRealtime
 
 load_dotenv(AGENT_DIR / ".env")
 load_environment()
@@ -37,12 +38,11 @@ logger = logging.getLogger("ai-teacher")
 def build_realtime_llm(settings: Settings) -> Realtime:
     """Create the speech-to-speech model for the configured provider."""
     if settings.llm_provider == GEMINI:
-        # Imported lazily so an OpenAI-only install doesn't need the Gemini SDK.
-        from vision_agents.plugins import gemini
-
         # Gemini Live only forwards video when a camera track is published;
-        # these lessons are audio-only, so nothing is ever sent.
-        return gemini.Realtime(
+        # these lessons are audio-only, so nothing is ever sent. The learner
+        # holds a button to talk (see push_to_talk.py), so Gemini does not
+        # guess turns from the audio.
+        return PushToTalkRealtime(
             model=settings.realtime_model,
             api_key=settings.gemini_api_key,
         )
@@ -73,6 +73,27 @@ async def create_agent(**kwargs) -> Agent:
     )
 
 
+def listen_for_push_to_talk(agent: Agent) -> None:
+    """Forward the app's press/release events (Stream custom events) to the model."""
+    llm = agent.llm
+    if not isinstance(llm, PushToTalkRealtime):
+        return
+    agent_user_id = agent.agent_user.id or ""
+    # The edge transport does not re-emit call custom events, so listen on its
+    # Stream connection directly.
+    connection = agent.edge._real_connection  # type: ignore[attr-defined]
+    if connection is None:
+        logger.warning("No Stream connection: push-to-talk events will not arrive")
+        return
+
+    @connection.on("custom")
+    async def on_custom_event(event: dict) -> None:
+        try:
+            await llm.handle_event(event, agent_user_id)
+        except Exception:
+            logger.exception("Could not apply a push-to-talk event")
+
+
 async def join_call(agent: Agent, call_type: str, call_id: str, **kwargs) -> None:
     """Join the learner's call, teach its lesson, and leave when it ends."""
     settings = Settings.from_env()
@@ -101,6 +122,7 @@ async def join_call(agent: Agent, call_type: str, call_id: str, **kwargs) -> Non
     )
 
     async with agent.join(call):
+        listen_for_push_to_talk(agent)
         await agent.simple_response(text=build_kickoff(lesson))
         # Blocks until the call ends; `join()` then tears the session down.
         await agent.finish()

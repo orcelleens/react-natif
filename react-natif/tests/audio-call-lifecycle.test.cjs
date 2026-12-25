@@ -24,6 +24,7 @@ const makeCall = () => {
   const call = {
     state: { callingState$: state$, participants$, get callingState() { return state$.value; } },
     microphone: { track, enabled: 0, state: { mediaStream$, mediaStream: stream, rootMediaStream: stream }, enable: async () => { call.microphone.enabled++; } },
+    events: [], sendCustomEvent: async event => { call.events.push(event); },
     join: async () => { if (joinGate) await joinGate; state$.next(CallingState.JOINED); participants$.next([{ userId: 'u1' }]); },
     leave: async () => { call.left++; state$.next(CallingState.LEFT); },
     endCall: async () => { call.ended++; },
@@ -62,6 +63,8 @@ test('starts and joins selected lesson, talks while the button is held and ends 
   assert.equal(ui.muted, false); assert.equal(calls[0].microphone.track.enabled, true);
   ui.setTalking(false); ui = render();
   assert.equal(ui.muted, true); assert.equal(calls[0].microphone.track.enabled, false); assert.equal(calls[0].microphone.enabled, 1);
+  // The teacher is told when the turn starts and ends, in order.
+  assert.deepEqual(calls[0].events, [{ type: 'push_to_talk', state: 'start', seq: 1 }, { type: 'push_to_talk', state: 'end', seq: 2 }]);
   ui.end(); await tick(); ui = render();
   assert.equal(ui.status, 'ended'); assert.equal(calls[0].ended, 1); assert.equal(calls[0].left, 1);
   cleanup();
