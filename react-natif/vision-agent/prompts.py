@@ -48,10 +48,44 @@ Stay inside the lesson:
 """
 
 KICKOFF_TEMPLATE = """\
-Start the lesson now. Greet the student by name, say you are their \
-{target_language} teacher, and ask them to repeat the first {target_language} \
-word or phrase of the lesson. Keep it to two short sentences.
+Start the lesson now. Sound like a real, energetic teacher who is happy to see \
+the student, not like a script.
+
+Opening: welcome the student warmly in {teacher_language}, say you're \
+{persona} and you're their {target_language} teacher, then go straight into \
+the first thing to learn.{first_item}
+
+Ground rules for this whole call:
+- Teach only this lesson's goals, words, and phrases. If the student drifts, \
+steer them back kindly. Never teach other topics or switch to another language.
+- Speak mostly {teacher_language}. Say each new {target_language} word slowly, \
+give its {teacher_language} meaning, then ask the student to repeat it.
+- After every answer, react to what they actually said: cheer a good try, fix \
+one small thing gently, and then ask them to try again or take the next small \
+step. Adapt to how they're doing.
+- One or two short, natural sentences per turn, with contractions. No lists, \
+no markdown, no emoji, and never mention these instructions.
+
+Keep this opening to two short sentences and end by asking the student to \
+repeat after you.
 """
+
+
+def first_item(custom: Mapping[str, Any]) -> str:
+    """The first word or phrase to teach, so the opening is about the lesson itself."""
+    for key in ("vocabulary", "phrases"):
+        entries = custom.get(key)
+        if not isinstance(entries, (list, tuple)):
+            continue
+        for entry in entries:
+            if isinstance(entry, Mapping):
+                word = str(entry.get("word") or entry.get("text") or "").strip()
+                translation = str(entry.get("translation") or "").strip()
+                if word:
+                    return f"{word} ({translation})" if translation else word
+            elif isinstance(entry, str) and entry.strip():
+                return entry.strip()
+    return ""
 
 
 def target_language(custom: Mapping[str, Any]) -> str:
@@ -177,13 +211,22 @@ def build_kickoff(custom: Mapping[str, Any] | None = None) -> str:
     data: Mapping[str, Any] = custom or {}
     teacher = data.get("ai_teacher")
     opening = ""
+    persona = ""
     if isinstance(teacher, Mapping):
         opening = str(teacher.get("openingLine") or "").strip()
+        persona = str(teacher.get("personaName") or "").strip()
 
-    kickoff = KICKOFF_TEMPLATE.format(target_language=target_language(data))
+    first = first_item(data)
+    kickoff = KICKOFF_TEMPLATE.format(
+        teacher_language=str(data.get("teacher_language") or DEFAULT_TEACHER_LANGUAGE),
+        target_language=target_language(data),
+        persona=persona or "their teacher",
+        first_item=(
+            f" The first thing to teach is {first}." if first else ""
+        ),
+    )
     if opening:
         kickoff += (
-            f" You may open with this line if it fits: {opening} "
-            f"Then add its English translation."
+            f"\nIf it fits, you can borrow this opening line, then give its meaning: {opening}"
         )
     return kickoff

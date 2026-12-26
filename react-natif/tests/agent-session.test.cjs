@@ -24,6 +24,8 @@ let membershipUpdate;
 let requestedUrl;
 let requestedBody;
 let startedSessions = 0;
+let captionsStarted = 0;
+let captionsFail = false;
 let stopRequests = 0;
 
 let agentUsers;
@@ -34,6 +36,7 @@ const stream = {
       get: async () => ({ members: memberIds.map(user_id => ({ user_id })), metadata: {} }),
       updateCallMembers: async request => { membershipUpdate = request; },
       updateUserPermissions: async request => { permissions = request; },
+      startClosedCaptions: async () => { captionsStarted += 1; if (captionsFail) throw new Error('captions unavailable'); },
     }),
   },
 };
@@ -77,7 +80,7 @@ test('start proxies to the agent server and grants the teacher admin + send-audi
   assert.equal(agentUsers[0].id, 'ai-teacher');
   // audio_room admin role + explicit publish capability for the teacher.
   assert.equal(membershipUpdate.update_members[0].user_id, 'ai-teacher');
-  assert.equal(membershipUpdate.update_members[0].role, 'audio_room-admin');
+  assert.equal(membershipUpdate.update_members[0].role, 'admin');
   assert.deepEqual(permissions, { user_id: 'ai-teacher', grant_permissions: ['send-audio'] });
 
   assert.equal(requestedUrl, 'http://agent.test:9000/calls/call-1/sessions');
@@ -116,6 +119,23 @@ test('unauthenticated callers and strangers cannot start the teacher', async () 
   assert.equal(forbidden.status, 403);
   assert.equal(startedSessions, 0);
   memberIds = ['clerk-verified', 'ai-teacher'];
+});
+
+test('start also turns on live captions for the call', async () => {
+  process.env.VISION_AGENT_URL = 'http://agent.test:9000';
+  signedIn = true; memberIds = ['clerk-verified', 'ai-teacher']; captionsStarted = 0; captionsFail = false;
+  const response = await agentSession.POST(request({ action: 'start', callId: 'call-1' }));
+  assert.equal(response.status, 201);
+  assert.equal(captionsStarted, 1);
+});
+
+test('the teacher still starts when live captions cannot', async () => {
+  process.env.VISION_AGENT_URL = 'http://agent.test:9000';
+  signedIn = true; memberIds = ['clerk-verified', 'ai-teacher']; captionsStarted = 0; captionsFail = true; startedSessions = 0;
+  const response = await agentSession.POST(request({ action: 'start', callId: 'call-1' }));
+  captionsFail = false;
+  assert.equal(response.status, 201);
+  assert.equal(startedSessions, 1);
 });
 
 test('bad payloads are rejected before any network call', async () => {

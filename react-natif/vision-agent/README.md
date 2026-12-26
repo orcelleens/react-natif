@@ -9,21 +9,73 @@ Stream call as the learner and teaches the lesson the app attached to that call.
 - **Language of instruction:** English. The selected language (`es`, `fr`, `ja`,
   `ko`, `de`, `zh`) is what gets taught, not what the teacher speaks.
 
-## Picking the model
+## Quick start
 
-`LLM_PROVIDER` decides who speaks for the teacher. The two providers are not
-interchangeable: a Google AI Studio key only works with `gemini`, an OpenAI key
-only with `openai`.
-
-| `LLM_PROVIDER` | key | default model |
-| --- | --- | --- |
-| `gemini` | `GEMINI_API_KEY` (AI Studio) | `gemini-3.1-flash-live-preview` |
-| `openai` | `OPENAI_API_KEY` | `gpt-realtime` |
+**`uv` is the simplest path and the same command on every OS** — it manages the
+virtualenv for you, so there is no `bin/` vs `Scripts\` difference and no manual
+`pip install`. The repo ships a `uv.lock`.
 
 ```bash
-# vision-agent/.env
-LLM_PROVIDER=gemini
+cd vision-agent
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+# fill in STREAM_API_KEY, STREAM_API_SECRET and GEMINI_API_KEY
+uv run agent.py serve --host 0.0.0.0 --port 8000
+```
+
+No `uv` yet? Install it once with `pip install uv` (or see
+<https://docs.astral.sh/uv/getting-started/installation/>).
+
+Only three values are required in `.env` — the two Stream credentials and one
+provider key. Everything else has a working default.
+
+### Without uv (plain venv)
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
+```
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python agent.py serve --host 0.0.0.0 --port 8000
+```
+
+> **Windows gotchas**
+> - Use `.venv\Scripts\`, not `.venv/bin/` — `bin/` only exists on macOS/Linux.
+>   This is why `uv run` above is recommended.
+> - `&&` does not work in older PowerShell 5.1; run each line separately.
+> - If `.venv\Scripts\pip.exe` is missing, re-run `python -m venv .venv`; add
+>   `--upgrade-deps` to refresh pip at the same time.
+> - Run the commands from `react-natif\vision-agent`, the folder holding
+>   `agent.py` and `.env`.
+> - If PowerShell blocks activation, run
+>   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
+
+## Picking the model
+
+**Gemini Live (Google AI Studio) is the default.** To use OpenAI Realtime
+instead, set `LLM_PROVIDER=openai` and fill in `OPENAI_API_KEY`. The two
+providers are not interchangeable: a Google AI Studio key only works with
+`gemini`, an OpenAI key only with `openai`.
+
+| `LLM_PROVIDER` | key | default model | default voice |
+| --- | --- | --- | --- |
+| `gemini` *(default)* | `GEMINI_API_KEY` (AI Studio) | `gemini-3.1-flash-live-preview` | `Leda` |
+| `openai` | `OPENAI_API_KEY` | `gpt-realtime` | `marin` |
+
+```bash
+# vision-agent/.env — Gemini (recommended)
 GEMINI_API_KEY=your-ai-studio-key
+
+# vision-agent/.env — OpenAI instead
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your-openai-key
 ```
 
 Values already in the process environment win over the file, so a deployment can
@@ -44,27 +96,20 @@ teacher's system prompt, so one deployment serves every language and lesson.
 | `vocabulary`, `phrases` | words to teach, `{word, translation, pronunciation}` |
 | `ai_teacher` | persona, role, scenario, `systemPrompt` brief, opening line, coaching tips |
 
-## Setup
+## Setup and run
+
+Already covered in [Quick start](#quick-start). In short:
 
 ```bash
-cd vision-agent
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env      # then set LLM_PROVIDER + the matching key
+uv run agent.py serve --host 0.0.0.0 --port 8000   # HTTP server for the app
+uv run agent.py run --call-id <call id> --no-demo  # join one call by hand
 ```
 
-`vision-agent/.env` overrides nothing already exported in your shell, and it is
-git-ignored.
+Values already exported in your shell win over `.env`, so a deployment can
+inject secrets without touching disk. `.env` itself is git-ignored.
 
-## Run
-
-```bash
-# HTTP server the app's API routes call
-.venv/bin/python agent.py serve --host 0.0.0.0 --port 8000
-
-# or join one call by hand
-.venv/bin/python agent.py run --call-id <call id> --no-demo
-```
+If you change dependencies in `pyproject.toml`, refresh the lock with
+`uv lock` and commit `uv.lock`.
 
 Open <http://127.0.0.1:8000/docs> for the generated API docs.
 
@@ -79,7 +124,7 @@ learner joins the call            useAudioLesson → status "joined"
         │
         ├── POST /api/agent-session {action:"start", callId}
         │      · Clerk-authenticated, caller must be a call member
-        │      · grants ai-teacher "audio_room-admin" + send-audio
+        │      · grants ai-teacher "admin" + send-audio
         │      · proxies to POST {VISION_AGENT_URL}/calls/{callId}/sessions
         │      · returns { sessionId }
         │
@@ -115,7 +160,7 @@ service also works on call types without backstage.
 ## Tests
 
 ```bash
-.venv/bin/pytest
+uv run pytest        # any OS
 ```
 
 Covers prompt building and call-data parsing only — no network, no credentials.

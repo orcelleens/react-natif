@@ -51,22 +51,28 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.equal(result.callId, callData.id);
   assert.equal(callData.data.created_by_id, 'clerk-verified');
   assert.equal(callData.data.members[0].user_id, 'clerk-verified');
-  assert.equal(callData.data.members[0].role, 'audio_room-admin');
+  assert.equal(callData.data.members[0].role, 'admin');
   // The teacher is added as a member so it can publish into the room.
   assert.equal(callData.data.members[1].user_id, 'ai-teacher');
-  assert.deepEqual(callData.data.settings_override.video, { enabled: false, camera_default_on: false });
+  assert.equal(callData.video, false);
+  assert.equal(callData.data.settings_override.video, undefined);
   assert.equal(callData.data.settings_override.audio.mic_default_on, false);
+  // Captions are transcribed in the language the learner speaks, in short segments so they show while talking.
+  assert.equal(callData.data.settings_override.transcription.language, 'fr');
+  assert.ok(callData.data.settings_override.transcription.speech_segment_config.max_speech_caption_ms <= 3000);
   assert.equal(callData.data.custom.lesson_id, 'es-u1-l1');
   assert.equal(callData.data.custom.language, 'es');
   // The whole lesson travels with the call so the teacher can read it on join.
   assert.equal(callData.data.custom.language_name, 'Spanish');
-  assert.equal(callData.data.custom.teacher_language, 'English');
+  assert.equal(callData.data.custom.teacher_language, 'French');
   assert.ok(callData.data.custom.goals.length > 0);
   assert.ok(callData.data.custom.vocabulary[0].word);
   assert.ok(callData.data.custom.vocabulary[0].translation);
   assert.ok(callData.data.custom.phrases[0].text);
   assert.equal(callData.data.custom.ai_teacher.personaName, 'Sofia');
   assert.ok(callData.data.custom.ai_teacher.systemPrompt);
+  // Members must exist before they are added, so the teacher user is upserted too.
+  assert.ok(upserted.some(user => user.id === callData.data.members[1].user_id));
   // audio_room starts in backstage; the room is taken live.
   assert.equal(liveCalls, 1);
 });

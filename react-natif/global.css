@@ -536,29 +536,45 @@
 /* Audio lesson */
 @utility audio-header { @apply flex-row items-center px-5 pt-3 pb-4; }
 @utility audio-header__title { @apply font-poppins-semibold text-[20px] leading-7 text-lingua-text; }
-@utility audio-header__status { @apply mt-0.5 font-poppins text-[12px] leading-5 text-lingua-slate; }
-@utility audio-header__status--failed { @apply text-red-600; }
-@utility audio-header__lesson { @apply font-poppins-medium text-[12px] leading-5 text-lingua-text; }
-@utility audio-header__button { @apply ml-2 rounded-full border border-border px-3 py-2; }
-@utility audio-stage { @apply mx-3 overflow-hidden rounded-[24px] bg-[#D6D0CF]; }
-@utility audio-stage__scene { @apply relative w-full overflow-hidden bg-[#DED2C4]; }
-@utility audio-stage__background { @apply absolute h-full w-full; }
-@utility audio-stage__portrait { @apply absolute right-4 top-4 h-[148px] w-[96px] rounded-[16px] border-2 border-white; }
-@utility audio-stage__bottom { @apply items-center bg-[#D6D0CF] px-4 pb-5; }
-@utility audio-bubble { @apply absolute bottom-3 left-7 right-7 rounded-[20px] bg-white px-5 py-4; }
-@utility audio-bubble__name { @apply font-poppins-medium text-[12px] leading-5 text-lingua-deep-purple; }
-@utility audio-bubble__text { @apply mt-1 font-poppins-medium text-[16px] leading-6 text-lingua-text; }
+@utility audio-header__status { @apply flex-row items-center; }
+@utility audio-header__dot { @apply mr-2 h-2.5 w-2.5 rounded-full bg-lingua-slate; }
+@utility audio-header__dot--live { @apply bg-lingua-green; }
+@utility audio-header__dot--failed { @apply bg-lingua-error; }
+@utility audio-header__status-text { @apply font-poppins text-[14px] leading-5 text-lingua-slate; }
+@utility audio-header__actions { @apply flex-row items-center gap-2; }
+@utility audio-header__pill { @apply h-10 min-w-[40px] items-center justify-center rounded-full border border-[#ECEDF3] bg-white px-2.5; }
+@utility audio-header__pill--end { @apply border-[#E8473F] bg-[#E8473F]; }
+@utility audio-header__count { @apply font-poppins-medium text-[17px] leading-6 text-lingua-text; }
+@utility audio-stage { @apply mx-2 overflow-hidden rounded-[24px] bg-white; }
+@utility audio-stage__background { @apply absolute bottom-0 left-0 right-0 top-0; }
+@utility audio-stage__fade { @apply absolute left-0 right-0; }
+@utility audio-stage__scene { @apply relative w-full; }
+@utility audio-stage__portrait { @apply absolute right-3 top-3 h-[148px] w-[96px] overflow-hidden rounded-[16px] border-2 border-white; }
+@utility audio-stage__name { @apply absolute bottom-0 left-0 right-0 flex-row items-center justify-between bg-black/50 px-2 py-1; }
+@utility audio-stage__name-text { @apply mr-1 flex-1 font-poppins-medium text-[11px] leading-4 text-white; }
+@utility audio-stage__lesson { @apply absolute left-3 top-3 max-w-[190px] rounded-[14px] bg-white/80 px-3 py-2; }
+@utility audio-stage__lesson-title { @apply font-poppins-semibold text-[13px] leading-5 text-lingua-text; }
+@utility audio-stage__lesson-teacher { @apply font-poppins text-[12px] leading-4 text-lingua-slate; }
+@utility audio-stage__bottom { @apply items-center px-4 pb-3; }
+@utility audio-captions { @apply absolute bottom-3 left-[60px] right-[44px]; }
+@utility audio-caption { @apply mb-3 max-w-[85%] self-end rounded-[18px] bg-lingua-purple px-4 py-2; }
+@utility audio-caption__label { @apply font-poppins-medium text-[11px] leading-4 text-white/70; }
+@utility audio-caption__text { @apply font-poppins-medium text-[15px] leading-6 text-white; }
+@utility audio-bubble { @apply flex-row items-center rounded-[20px] bg-white px-5 py-4; }
+@utility audio-bubble__body { @apply flex-1; }
+@utility audio-bubble__tail { @apply absolute -bottom-2 right-8 h-5 w-5 bg-white; }
+@utility audio-bubble__text { @apply font-poppins-medium text-[18px] leading-7 text-lingua-text; }
+@utility audio-bubble__text--live { @apply text-[16px] leading-6; }
 @utility audio-bubble__translation { @apply mt-1 font-poppins text-[14px] leading-5 text-lingua-slate; }
-@utility audio-controls { @apply mt-5 w-full flex-row justify-around; }
-@utility audio-controls__item { @apply flex-1 items-center; }
-@utility audio-controls__circle { @apply h-[64px] w-[64px] items-center justify-center rounded-full bg-white; }
-@utility audio-controls__end { @apply h-[64px] w-[64px] items-center justify-center rounded-full bg-[#FF3B40]; }
-@utility audio-controls__label { @apply mt-2 text-center font-poppins-medium text-[12px] leading-4 text-lingua-text; }
-@utility audio-feedback { @apply mt-5 w-full flex-row rounded-[20px] bg-white py-5; }
+@utility audio-talk { @apply mt-2 w-full items-center; }
+@utility audio-talk__button { @apply h-[96px] w-[96px] items-center justify-center rounded-full border-[6px] border-transparent bg-lingua-purple; }
+@utility audio-talk__button--active { @apply border-[#CFC4FF] bg-lingua-deep-purple; }
+@utility audio-talk__label { @apply mt-3 text-center font-poppins-medium text-[14px] leading-5 text-lingua-slate; }
+@utility audio-feedback { @apply mt-3 w-full flex-row rounded-[20px] bg-white py-3; }
 @utility audio-feedback__item { @apply flex-1 items-center justify-center px-1; }
 @utility audio-feedback__divider { @apply border-r border-[#E3E5EC]; }
-@utility audio-feedback__label { @apply text-center font-poppins-medium text-[12px] text-lingua-text; }
-@utility audio-feedback__value { @apply mt-2 text-center font-poppins text-[11px] text-lingua-slate; }
+@utility audio-feedback__label { @apply text-center font-poppins-medium text-[15px] leading-6 text-lingua-text; }
+@utility audio-feedback__value { @apply mt-1 text-center font-poppins-medium text-[14px] leading-6 text-lingua-slate; }
 @utility audio-details__overlay { @apply flex-1 justify-end bg-black/40; }
 @utility audio-details__sheet { @apply max-h-[85%] rounded-t-[24px] bg-white px-6 pt-5 pb-6; }
 @utility audio-details__header { @apply mb-3 flex-row items-center justify-between; }

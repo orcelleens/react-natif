@@ -10,7 +10,7 @@ export default function AiTeacherScreen() {
     <SafeAreaView style={styles.safeArea}>
       <TabPlaceholder
         tab="ai-teacher"
-        description="Video lessons with your AI teacher will appear here."
+        description="Pick a lesson in Learn to start an audio lesson with your AI teacher."
       />
     </SafeAreaView>
   );

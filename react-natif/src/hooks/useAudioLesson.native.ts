@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
 import type { AudioLessonState, AudioStatus } from "./useAudioLesson";
+import { applyAgentCaption, applySpeechSegment, emptyCaptions, parseAgentCaption, turnOfEvent, type CaptionState } from "@/lib/captions";
 import { streamRequest } from "@/lib/stream-api";
 import { useStreamConnection } from "@/providers/StreamProvider";
 
@@ -10,6 +11,11 @@ interface Session {
   cancelled: boolean;
   joining: boolean;
   call?: Call;
+  /** True while the talk button is held. */
+  talking: boolean;
+  micReady: boolean;
+  /** Numbers the press/release events so the teacher can ignore late ones. */
+  talkSeq: number;
   callId: string | null;
   callType: string | null;
   abort: AbortController;
@@ -18,6 +24,13 @@ interface Session {
 
 async function leaveCall(call: Call) {
   if (call.state.callingState !== CallingState.LEFT) await call.leave();
+}
+
+/** Open or close the microphone track without renegotiating the call, so talking starts instantly. */
+function applyTalking(session: Session, talking: boolean) {
+  const microphone = session.call?.microphone.state;
+  const tracks = [microphone?.mediaStream, microphone?.rootMediaStream].flatMap((stream) => stream?.getAudioTracks() ?? []);
+  tracks.forEach((track) => { track.enabled = talking; });
 }
 
 /** The screen owns its call, including cancellation while a join is in flight. */
@@ -35,6 +48,7 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
   const [callType, setCallType] = useState<string | null>(null);
   const [participantIds, setParticipantIds] = useState<string[]>([]);
   const [getClerkToken, setGetClerkToken] = useState<(() => Promise<string>) | null>(null);
+  const [captions, setCaptions] = useState<CaptionState>(emptyCaptions);
 
   const dispose = useCallback((active: Session) => {
     active.cancelled = true;
@@ -60,9 +74,9 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
 
   const start = useCallback(() => {
     if (session.current && !session.current.cancelled) return;
-    const active: Session = { cancelled: false, joining: false, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
+    const active: Session = { cancelled: false, joining: false, talking: false, micReady: false, talkSeq: 0, abort: new AbortController(), unsubscribe: [], callId: null, callType: null };
     session.current = active;
-    setStatus("loading"); setBusy(false); setError(null); setMuted(true); setParticipantCount(0); setParticipantIds([]); setCallId(null); setCallType(null);
+    setStatus("loading"); setBusy(false); setError(null); setMuted(true); setCaptions(emptyCaptions); setParticipantCount(0); setParticipantIds([]); setCallId(null); setCallType(null);
     const previousOperation = operation.current;
     const task = (async () => {
       try {
@@ -88,8 +102,17 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
           else if (state === CallingState.LEFT) { dispose(active); setParticipantCount(0); setParticipantIds([]); setStatus("ended"); }
         });
         active.unsubscribe.push(() => calling.unsubscribe());
-        const microphone = call.microphone.state.status$.subscribe((value) => { if (!active.cancelled) setMuted(value !== "enabled"); });
+        // Push-to-talk: the mic stays enabled for the whole call, but its track only carries sound while the button is held.
+        const microphone = call.microphone.state.mediaStream$.subscribe(() => applyTalking(active, active.talking));
         active.unsubscribe.push(() => microphone.unsubscribe());
+        // Captions: the teacher service sends both sides' words; Stream's closed captions show the learner's speech while they talk.
+        active.unsubscribe.push(call.on("custom", (event) => {
+          if (!active.cancelled) setCaptions((state) => applyAgentCaption(state, parseAgentCaption(event.custom)));
+        }));
+        active.unsubscribe.push(call.on("call.closed_caption", (event) => {
+          const { speaker_id, text } = event.closed_caption;
+          if (!active.cancelled && speaker_id === call.currentUserId) setCaptions((state) => applySpeechSegment(state, turnOfEvent(active.talkSeq), text));
+        }));
         const participants = call.state.participants$.subscribe((value) => {
           if (active.cancelled) return;
           setParticipantCount(value.length);
@@ -101,6 +124,13 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
         try { await call.join(); } finally { active.joining = false; }
         if (active.cancelled) { await leaveCall(call).catch(() => {}); return; }
         setStatus("joined");
+        try {
+          await call.microphone.enable();
+          applyTalking(active, false);
+          active.micReady = true;
+        } catch {
+          if (!active.cancelled) setError("Could not open the microphone. Check microphone permission and try again.");
+        }
       } catch (err) {
         if (active.cancelled) {
           if (active.call && !active.joining) await leaveCall(active.call).catch(() => {});
@@ -115,12 +145,17 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
     void task.finally(() => { if (operation.current === task) operation.current = null; });
   }, [connect, dispose, language, lessonId]);
 
-  const toggleMute = useCallback(() => {
+  const setTalking = useCallback((talking: boolean) => {
     const active = session.current;
-    if (!active?.call || active.cancelled || busy || status !== "joined") return;
-    setBusy(true); setError(null);
-    void active.call.microphone.toggle().catch(() => { if (!active.cancelled) setError("Could not change the microphone. Check microphone permission and try again."); }).finally(() => { if (!active.cancelled) setBusy(false); });
-  }, [busy, status]);
+    if (!active?.call || active.cancelled || !active.micReady || status !== "joined") return;
+    if (active.talking === talking) return;
+    active.talking = talking;
+    applyTalking(active, talking);
+    setMuted(!talking);
+    // Tells the teacher to stop and listen (or to answer); it listens only while the button is held.
+    active.talkSeq += 1;
+    void active.call.sendCustomEvent({ type: "push_to_talk", state: talking ? "start" : "end", seq: active.talkSeq }).catch(() => {});
+  }, [status]);
 
   const end = useCallback(() => {
     const active = session.current;
@@ -131,5 +166,5 @@ export function useAudioLesson(lessonId: string, language: string): AudioLessonS
     void active.call.endCall().then(() => { if (!active.cancelled) { dispose(active); setStatus("ended"); setError(null); } }).catch(() => { if (!active.cancelled) setError("Could not end the call. Please try again."); }).finally(() => { if (session.current === active) setBusy(false); });
   }, [dispose]);
 
-  return { available: true, status, muted, busy, error, userName, participantCount, callId, callType, participantIds, getClerkToken, start, toggleMute, end };
+  return { available: true, status, muted, busy, error, userName, participantCount, callId, callType, participantIds, getClerkToken, captions, start, setTalking, end };
 }

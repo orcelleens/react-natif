@@ -63,7 +63,9 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        provider = (_env("LLM_PROVIDER") or OPENAI).lower()
+        # Gemini (Google AI Studio) is the default so a plain `cp` works out of
+        # the box; set LLM_PROVIDER=openai to use OpenAI Realtime instead.
+        provider = (_env("LLM_PROVIDER") or GEMINI).lower()
         if provider not in (OPENAI, GEMINI):
             raise ConfigError(
                 f"LLM_PROVIDER must be '{OPENAI}' or '{GEMINI}', got '{provider}'."

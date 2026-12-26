@@ -14,10 +14,18 @@ export const LESSON_CALL_TYPE = "audio_room";
 export const AGENT_USER_ID = process.env.AGENT_USER_ID || "ai-teacher";
 export const AGENT_USER_NAME = process.env.AGENT_USER_NAME || "Ms. Lingua";
 
-/** Team roles are prefixed with the call type in Stream's role names. */
-export function adminRole(callType: string = LESSON_CALL_TYPE) {
-  return `${callType}-admin`;
-}
+/**
+ * Stream's live captions transcribe the learner in this language. It matches
+ * `teacher_language` in `buildLessonCallData`, since the learner mostly answers
+ * the teacher in it. Short segments make captions appear while they are talking.
+ */
+export const CAPTION_TRANSCRIPTION = {
+  language: "fr",
+  speech_segment_config: { max_speech_caption_ms: 2500, silence_duration_ms: 400 },
+} as const;
+
+/** One of Stream's built-in call roles (user, moderator, host, admin, call_member). */
+export const ADMIN_ROLE = "admin";
 
 /**
  * The Vision Agent HTTP server. Read with an existing (non-public) name first
@@ -38,8 +46,8 @@ export function buildLessonCallData(lesson: Lesson) {
     lesson_id: lesson.id,
     language: lesson.languageCode,
     language_name: language?.name ?? lesson.languageCode,
-    // The teacher always speaks English; the language above is what it teaches.
-    teacher_language: "English",
+    // The teacher always speaks French; the language above is what it teaches.
+    teacher_language: "French",
     lesson_title: lesson.title,
     lesson_subtitle: lesson.subtitle,
     level: lesson.level,

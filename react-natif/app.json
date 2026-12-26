@@ -47,8 +47,9 @@
         }
       ],
       "expo-font",
+      "./plugins/with-no-user-script-sandboxing",
       "expo-secure-store",
-      "@clerk/expo",
+      ["@clerk/expo", { "appleSignIn": false }],
       "@stream-io/video-react-native-sdk",
       [
         "@config-plugins/react-native-webrtc",
@@ -78,6 +79,10 @@
       "eas": {
         "projectId": "0143779d-50ed-43b1-8704-edaf07019393"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "com.orcelleens.reactnatif",
+      "appleTeamId": "F96WU9AQMW"
     }
   }
 }
