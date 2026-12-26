@@ -27,6 +27,8 @@ from vision_agents.core.edge.types import Participant
 from vision_agents.plugins import gemini
 from vision_agents.plugins.gemini.gemini_realtime import DEFAULT_CONFIG
 
+from captions import CaptionPublisher
+
 logger = logging.getLogger("ai-teacher.push-to-talk")
 
 EVENT_TYPE = "push_to_talk"
@@ -73,6 +75,9 @@ class PushToTalkRealtime(gemini.Realtime):
         self._release_grace = release_grace
         self._release_generation = 0
         self._last_seq = 0
+        # Set by the agent once it is in the call; it carries both sides' words to the app.
+        self.captions: Optional[CaptionPublisher] = None
+        self._turn = 0
 
     async def handle_event(self, event: dict[str, Any], agent_user_id: str) -> None:
         """Apply one `push_to_talk` custom event; events that arrive late are ignored."""
@@ -84,16 +89,21 @@ class PushToTalkRealtime(gemini.Realtime):
             return
         self._last_seq = seq
         if state == "start":
-            await self.press()
+            # Start events are the odd numbers, so the app can count turns the same way.
+            await self.press(turn=(seq + 1) // 2)
         else:
             await self.release()
 
-    async def press(self) -> None:
+    async def press(self, turn: Optional[int] = None) -> None:
         self._release_generation += 1
         if self._talking:
             return
         self._talking = True
         self._discard_reply = True
+        self._turn = turn or self._turn + 1
+        if self.captions:
+            self.captions.end("teacher")
+            self.captions.begin("learner", self._turn)
         logger.info("Learner pressed: interrupting the teacher and listening")
         await self.interrupt()
         await self._session.send_realtime_input(activity_start=types.ActivityStart())
@@ -127,3 +137,19 @@ class PushToTalkRealtime(gemini.Realtime):
     def _emit_audio_output_event(self, pcm: PcmData, response_id: str | None = None) -> None:
         if not self._discard_reply:
             super()._emit_audio_output_event(pcm, response_id)
+
+    def _emit_user_speech_transcription(self, text: str, *, mode: Any) -> None:
+        if self.captions:
+            self.captions.append("learner", text)
+        super()._emit_user_speech_transcription(text, mode=mode)
+
+    def _emit_agent_speech_transcription(self, text: str, *, mode: Any) -> None:
+        # Words from the turn the learner just interrupted are never shown.
+        if self.captions and not self._discard_reply:
+            self.captions.append("teacher", text)
+        super()._emit_agent_speech_transcription(text, mode=mode)
+
+    def _emit_agent_speech_ended(self, *args: Any, **kwargs: Any) -> None:
+        if self.captions:
+            self.captions.end("teacher")
+        super()._emit_agent_speech_ended(*args, **kwargs)

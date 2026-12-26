@@ -36,12 +36,15 @@ let showModalContents = false;
 let modalVisible = false;
 const Modal = ({ visible, children }) => { modalVisible = visible; return showModalContents ? children : null; };
 const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), Modal, useWindowDimensions: () => ({ width: 390, height: 844 }), StyleSheet: { create: value => value } };
+require.extensions['.ts'] ||= (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, filename);
+const captionsModule = require('../src/lib/captions.ts');
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
+    '@/lib/captions': captionsModule,
     '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
-    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, setTalking() {}, end() {} }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, captions: { teacher: null, learner: null }, start() {}, setTalking() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { push: href => { pushed = href; }, replace: () => {} }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },

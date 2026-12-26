@@ -8,6 +8,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AppIcon from "@/components/AppIcon";
 import { images } from "@/constants/images";
 import { getLanguageByCode } from "@/data/languages";
+import { captionTail } from "@/lib/captions";
 import { getLessonById } from "@/data/lessons";
 import { useAudioLesson } from "@/hooks/useAudioLesson";
 import { useTeacherAgent } from "@/hooks/useTeacherAgent";
@@ -26,6 +27,7 @@ export default function AudioLesson() {
   const [showDetails, setShowDetails] = useState(false);
   const lesson = getLessonById(id);
   const audio = useAudioLesson(id ?? "", selectedLanguage ?? "");
+  const { captions } = audio;
   // The teacher joins the same call once the learner is in it, and leaves when
   // the call ends or this screen unmounts.
   const agent = useTeacherAgent({
@@ -113,13 +115,27 @@ export default function AudioLesson() {
                 <Text className="audio-stage__lesson-title" numberOfLines={2}>{language?.name} · {lesson.title}</Text>
                 <Text className="audio-stage__lesson-teacher" numberOfLines={1}>{lesson.aiTeacher.personaName} · {lesson.aiTeacher.role}</Text>
               </View>
-              <View className="audio-bubble" accessibilityLiveRegion="polite">
-                <View className="audio-bubble__body">
-                  <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
-                  <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text>
+              <View className="audio-captions">
+                {captions.learner ? (
+                  <View className="audio-caption" accessibilityLabel={`You said: ${captions.learner.text}`}>
+                    <Text className="audio-caption__label">{displayName}</Text>
+                    <Text className="audio-caption__text">{captionTail(captions.learner.text, 100)}</Text>
+                  </View>
+                ) : null}
+                <View className="audio-bubble">
+                  <View className="audio-bubble__body">
+                    {captions.teacher ? (
+                      <Text className="audio-bubble__text audio-bubble__text--live">{captionTail(captions.teacher.text, 150)}</Text>
+                    ) : (
+                      <>
+                        <Text className="audio-bubble__text">{lesson.aiTeacher.openingLine}</Text>
+                        <Text className="audio-bubble__translation">{lesson.aiTeacher.openingTranslation}</Text>
+                      </>
+                    )}
+                  </View>
+                  <AppIcon ios="speaker.wave.2.fill" material="volume_up" size={30} color="#5B3BF6" />
+                  <View className="audio-bubble__tail" style={styles.bubbleTail} />
                 </View>
-                <AppIcon ios="speaker.wave.2.fill" material="volume_up" size={30} color="#5B3BF6" />
-                <View className="audio-bubble__tail" style={styles.bubbleTail} />
               </View>
             </View>
             <View className="audio-stage__bottom">

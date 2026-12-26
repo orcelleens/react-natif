@@ -129,3 +129,69 @@ def test_state_is_read_from_the_custom_event():
 )
 def test_other_events_are_ignored(event):
     assert push_to_talk_state(event, agent_user_id="ai-teacher") is None
+
+
+class CaptionRecorder:
+    def __init__(self):
+        self.calls = []
+
+    def begin(self, speaker, caption_id):
+        self.calls.append(("begin", speaker, caption_id))
+
+    def append(self, speaker, text):
+        self.calls.append(("append", speaker, text))
+
+    def end(self, speaker):
+        self.calls.append(("end", speaker))
+
+
+def captioned(llm):
+    llm.captions = CaptionRecorder()
+    return llm.captions
+
+
+async def test_the_teachers_words_are_captioned_as_they_arrive(llm):
+    captions = captioned(llm)
+    llm._emit_agent_speech_transcription("Bonjour", mode="delta")
+
+    assert captions.calls == [("append", "teacher", "Bonjour")]
+
+
+async def test_the_end_of_the_teachers_turn_closes_her_caption(llm):
+    captions = captioned(llm)
+    llm._emit_agent_speech_ended()
+
+    assert captions.calls == [("end", "teacher")]
+
+
+async def test_pressing_closes_the_teachers_caption_and_opens_the_learners_turn(llm):
+    captions = captioned(llm)
+    await llm.press(turn=3)
+
+    assert captions.calls == [("end", "teacher"), ("begin", "learner", 3)]
+
+
+async def test_the_learners_transcript_is_captioned(llm):
+    captions = captioned(llm)
+    llm._emit_user_speech_transcription("Je voudrais un café", mode="delta")
+
+    assert captions.calls == [("append", "learner", "Je voudrais un café")]
+
+
+async def test_the_teachers_old_words_are_not_captioned_after_a_press(llm):
+    captions = captioned(llm)
+    await llm.press(turn=1)
+    captions.calls.clear()
+    llm._emit_agent_speech_transcription("stale words", mode="delta")
+
+    assert captions.calls == []
+
+
+async def test_a_turn_number_comes_from_the_event_sequence(llm):
+    captions = captioned(llm)
+    await llm.handle_event(
+        {"user": {"id": "learner"}, "custom": {"type": "push_to_talk", "state": "start", "seq": 5}},
+        agent_user_id="ai-teacher",
+    )
+
+    assert ("begin", "learner", 3) in captions.calls

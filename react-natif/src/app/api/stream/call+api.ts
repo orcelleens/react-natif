@@ -3,6 +3,7 @@ import {
   ADMIN_ROLE,
   AGENT_USER_ID,
   AGENT_USER_NAME,
+  CAPTION_TRANSCRIPTION,
   LESSON_CALL_TYPE,
   buildLessonCallData,
 } from "@/server/agent";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
         custom: buildLessonCallData(lesson),
         // Audio only: the call is created with video: false and the app never publishes a camera.
         // Don't send a video override: Stream rejects it unless it also has a target_resolution.
-        settings_override: { audio: { default_device: "speaker", mic_default_on: false } },
+        settings_override: { audio: { default_device: "speaker", mic_default_on: false }, transcription: CAPTION_TRANSCRIPTION },
       },
       video: false,
     });

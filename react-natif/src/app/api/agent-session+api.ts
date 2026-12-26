@@ -54,6 +54,8 @@ export async function POST(request: Request) {
     });
 
     const sessionId = await startAgent(callId, callType);
+    // Live captions are a bonus: the lesson works without them.
+    await call.startClosedCaptions().catch(() => {});
     return jsonResponse({ sessionId }, 201);
   } catch (error) {
     return jsonResponse({ error: error instanceof Error ? error.message : "The AI teacher is unavailable." }, 503);

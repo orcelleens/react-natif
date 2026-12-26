@@ -14,6 +14,16 @@ export const LESSON_CALL_TYPE = "audio_room";
 export const AGENT_USER_ID = process.env.AGENT_USER_ID || "ai-teacher";
 export const AGENT_USER_NAME = process.env.AGENT_USER_NAME || "Ms. Lingua";
 
+/**
+ * Stream's live captions transcribe the learner in this language. It matches
+ * `teacher_language` in `buildLessonCallData`, since the learner mostly answers
+ * the teacher in it. Short segments make captions appear while they are talking.
+ */
+export const CAPTION_TRANSCRIPTION = {
+  language: "fr",
+  speech_segment_config: { max_speech_caption_ms: 2500, silence_duration_ms: 400 },
+} as const;
+
 /** One of Stream's built-in call roles (user, moderator, host, admin, call_member). */
 export const ADMIN_ROLE = "admin";
 

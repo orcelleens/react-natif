@@ -57,6 +57,9 @@ test('call validates lesson/language, uses verified user and disables video', as
   assert.equal(callData.video, false);
   assert.equal(callData.data.settings_override.video, undefined);
   assert.equal(callData.data.settings_override.audio.mic_default_on, false);
+  // Captions are transcribed in the language the learner speaks, in short segments so they show while talking.
+  assert.equal(callData.data.settings_override.transcription.language, 'fr');
+  assert.ok(callData.data.settings_override.transcription.speech_segment_config.max_speech_caption_ms <= 3000);
   assert.equal(callData.data.custom.lesson_id, 'es-u1-l1');
   assert.equal(callData.data.custom.language, 'es');
   // The whole lesson travels with the call so the teacher can read it on join.

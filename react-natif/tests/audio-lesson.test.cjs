@@ -14,6 +14,7 @@ const lesson = {
   phrases: [{ id: 'phrase-1', text: 'Un café', translation: 'A coffee', pronunciation: 'oon kah-FEH' }],
   aiTeacher: { personaName: 'Sofia', role: 'Spanish tutor', openingLine: '¿Qué desea?', openingTranslation: 'What would you like?', scenario: 'At a café', coachingTips: ['Say please.'] },
 };
+let captions = { teacher: null, learner: null };
 let selectedId = 'es-test';
 let selectedLanguage = 'es';
 let destination = '';
@@ -24,12 +25,15 @@ let showModalContents = false;
 let modalVisible = false;
 const Modal = ({ visible, children }) => { modalVisible = visible; return showModalContents ? children : null; };
 const native = { View: element('div'), Text: element('span'), Pressable: element('button'), ScrollView: element('div'), Image: element('div'), Modal, useWindowDimensions: () => ({ width: 390, height: 844 }), StyleSheet: { create: value => value } };
+require.extensions['.ts'] ||= (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, filename);
+const captionsModule = require('../src/lib/captions.ts');
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   const mocks = {
     'react-native': native,
+    '@/lib/captions': captionsModule,
     '@clerk/expo': { useUser: () => ({ user: { fullName: 'Test Learner' } }) },
-    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, start() {}, setTalking() {}, end() {} }) },
+    '@/hooks/useAudioLesson': { useAudioLesson: () => ({ available: true, status: 'idle', muted: true, busy: false, error: null, userName: null, participantCount: 0, captions, start() {}, setTalking() {}, end() {} }) },
     'react-native-safe-area-context': { SafeAreaView: element('div') },
     'expo-router': { useLocalSearchParams: () => ({ id: selectedId }), router: { replace: href => { destination = href; } }, Redirect: ({ href }) => React.createElement('span', null, `redirect:${href}`) },
     'expo-router/js-tabs': { useBottomTabBarHeight: () => 80 },
@@ -77,4 +81,23 @@ test('unknown lessons or a different selected language return to Learn', () => {
   selectedId = 'es-test'; selectedLanguage = 'fr';
   assert.match(renderToStaticMarkup(React.createElement(Screen)), /redirect:\/learn/);
   assert.equal(destination, '');
+});
+
+test('live captions replace the opening line and show what the learner said', () => {
+  selectedId = 'es-test'; selectedLanguage = 'es';
+  captions = { teacher: { speaker: 'teacher', id: 1, seq: 2, text: 'Très bien, répète : un café.', fromAgent: true }, learner: { speaker: 'learner', id: 1, seq: 0, text: 'un café', fromAgent: false } };
+  try {
+    const html = renderToStaticMarkup(React.createElement(Screen));
+    assert.match(html, /Très bien, répète : un café\./);
+    assert.match(html, /Test Learner/);
+    assert.match(html, /un café/);
+    assert.doesNotMatch(html, /What would you like\?/);
+  } finally { captions = { teacher: null, learner: null }; }
+});
+
+test('before anyone speaks the bubble shows the lesson opening line', () => {
+  selectedId = 'es-test'; selectedLanguage = 'es';
+  const html = renderToStaticMarkup(React.createElement(Screen));
+  assert.match(html, /¿Qué desea\?/);
+  assert.match(html, /What would you like\?/);
 });

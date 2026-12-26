@@ -23,6 +23,7 @@ from vision_agents.core.llm.realtime import Realtime
 from vision_agents.plugins import getstream
 
 from audio import LearnerAudioFilter
+from captions import CaptionPublisher
 from call_data import ensure_can_publish_audio, read_lesson
 from config import AGENT_DIR, GEMINI, ConfigError, Settings, load_environment
 from prompts import build_instructions, build_kickoff
@@ -71,6 +72,17 @@ async def create_agent(**kwargs) -> Agent:
         # multi-speaker filter downloads on startup.
         multi_speaker_filter=LearnerAudioFilter(),
     )
+
+
+def start_captions(agent: Agent) -> CaptionPublisher | None:
+    """Send what the teacher and the learner say to the app as Stream custom events."""
+    llm = agent.llm
+    if not isinstance(llm, PushToTalkRealtime):
+        return None
+    captions = CaptionPublisher(agent.edge.send_custom_event)
+    captions.start()
+    llm.captions = captions
+    return captions
 
 
 def listen_for_push_to_talk(agent: Agent) -> None:
@@ -122,10 +134,15 @@ async def join_call(agent: Agent, call_type: str, call_id: str, **kwargs) -> Non
     )
 
     async with agent.join(call):
+        captions = start_captions(agent)
         listen_for_push_to_talk(agent)
-        await agent.simple_response(text=build_kickoff(lesson))
-        # Blocks until the call ends; `join()` then tears the session down.
-        await agent.finish()
+        try:
+            await agent.simple_response(text=build_kickoff(lesson))
+            # Blocks until the call ends; `join()` then tears the session down.
+            await agent.finish()
+        finally:
+            if captions is not None:
+                await captions.close()
 
 
 runner = Runner(
